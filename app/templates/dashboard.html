@@ -1,0 +1,1001 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEOAutomation | Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .project-modal {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            margin: 0;
+        }
+
+        .close-modal {
+            border: none;
+            background: #f1f1f1;
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .project-form-group {
+            margin-bottom: 17px;
+        }
+
+        .project-form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #333;
+        }
+
+        .project-form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .project-form-group input:focus {
+            outline: none;
+            border-color: #e31e24;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .cancel-button {
+            background: #f1f1f1;
+            border: none;
+        }
+
+        .save-project-button {
+            background: #e31e24;
+            color: white;
+            border: none;
+        }
+
+        .save-project-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-message {
+            font-size: 13px;
+            margin-top: 12px;
+            color: #d11a2a;
+        }
+
+        .saved-projects {
+            display: grid;
+            gap: 12px;
+        }
+
+        .saved-project-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .saved-project-info h4 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+
+        .saved-project-info a {
+            color: #e31e24;
+            font-size: 13px;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        .saved-project-info small {
+            display: block;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .project-badge {
+            background: #fff0f0;
+            color: #d71920;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        /* Active Tool Cards */
+
+        .tool-card-active {
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .tool-card-active span:last-child {
+            color: #e31e24;
+            font-weight: 600;
+        }
+
+        .tool-card-active:hover {
+            transform: translateY(-4px);
+            border-color: #e31e24;
+        }
+
+        .tool-card-active:focus-visible {
+            outline: 3px solid rgba(227, 30, 36, .35);
+            outline-offset: 3px;
+        }
+
+        /* Active AI Assistant Button */
+
+        .ai-button-active {
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .ai-button-active:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Decorative Toolkit Artwork */
+
+        .tool-card-visual {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            min-height: 220px;
+        }
+
+        .tool-card-visual::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            right: -8px;
+            bottom: -12px;
+            width: 68%;
+            height: 58%;
+            background-repeat: no-repeat;
+            background-position: right bottom;
+            background-size: contain;
+            opacity: 0.19;
+            filter: blur(1.4px);
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .tool-card-visual:hover::after {
+            opacity: 0.30;
+            transform: scale(1.04);
+        }
+
+        .tool-card-visual > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .visual-keywords::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'%3E%3Ccircle cx='165' cy='62' r='38' fill='none' stroke='%23e31e24' stroke-width='8'/%3E%3Cpath d='M193 91l35 35' stroke='%23e31e24' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M20 30h70M20 52h48M20 73h60' stroke='%23e31e24' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E");
+        }
+
+        .visual-competitors::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'%3E%3Crect x='25' y='84' width='34' height='48' rx='7' fill='%238b5cf6'/%3E%3Crect x='77' y='55' width='34' height='77' rx='7' fill='%238b5cf6'/%3E%3Crect x='129' y='28' width='34' height='104' rx='7' fill='%238b5cf6'/%3E%3Cpath d='M18 132h220M35 66l52-23 50 7 58-32' fill='none' stroke='%238b5cf6' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E");
+        }
+
+        .visual-content::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'%3E%3Cpath d='M70 15h86l42 42v78H70z' fill='%23f97316' fill-opacity='.22'/%3E%3Cpath d='M156 15v42h42M91 78h82M91 98h66M91 118h48' fill='none' stroke='%23f97316' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");
+        }
+
+        .visual-audit::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'%3E%3Ccircle cx='126' cy='72' r='48' fill='none' stroke='%2316a34a' stroke-width='9'/%3E%3Cpath d='M161 108l43 32M99 73l18 18 36-40' fill='none' stroke='%2316a34a' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+
+        .visual-reports::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'%3E%3Cpath d='M22 126h216' stroke='%233b82f6' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='42' y='82' width='30' height='44' rx='5' fill='%233b82f6'/%3E%3Crect x='96' y='58' width='30' height='68' rx='5' fill='%233b82f6'/%3E%3Crect x='150' y='30' width='30' height='96' rx='5' fill='%233b82f6'/%3E%3C/svg%3E");
+        }
+
+        @media (max-width: 600px) {
+            .project-modal {
+                padding: 20px;
+            }
+
+            .saved-project-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">S</div>
+            <div>
+                <h2>SEOAutomation</h2>
+                <span>SEO Growth Platform</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="navigation">
+
+            <a href="/" class="nav-link active">
+                <i data-lucide="layout-dashboard"></i>
+                Overview
+            </a>
+
+            <a href="#projects" class="nav-link">
+                <i data-lucide="folder"></i>
+                Projects
+            </a>
+
+            <a href="/keywords" class="nav-link">
+                <i data-lucide="search"></i>
+                Keyword Research
+            </a>
+
+            <a href="/competitor-analysis" class="nav-link">
+                <i data-lucide="users"></i>
+                Competitor Analysis
+            </a>
+
+            <a href="/content-optimizer" class="nav-link">
+                <i data-lucide="file-text"></i>
+                Content Optimizer
+            </a>
+
+            <a href="/seo-audit" class="nav-link">
+                <i data-lucide="scan-search"></i>
+                SEO Audit
+            </a>
+
+            <a href="/seo-reports" class="nav-link">
+                <i data-lucide="chart-no-axes-combined"></i>
+                SEO Reports
+            </a>
+
+        </nav>
+
+        <div class="nav-label tools-label">AI & INTEGRATIONS</div>
+
+        <nav class="navigation">
+
+            <a href="/ai-assistant" class="nav-link">
+                <i data-lucide="bot"></i>
+                AI SEO Assistant
+            </a>
+
+            <a href="/wordpress" class="nav-link">
+                <i data-lucide="globe"></i>
+                WordPress
+            </a>
+
+            <a href="/auto-poster" class="nav-link">
+                <i data-lucide="send"></i>
+                Auto Poster
+            </a>
+
+            <a href="/wordpress-connections" class="nav-link">
+                <i data-lucide="plug"></i>
+                WordPress Connections
+            </a>
+
+            <a href="/google-search-console" class="nav-link">
+                <i data-lucide="search"></i>
+                Google Search Console
+            </a>
+
+            <a href="/wordpress-publisher" class="nav-link">
+                <i data-lucide="upload"></i>
+                WordPress Publisher
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Workspace Active</strong>
+                    <small>Local environment</small>
+                </div>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">RI</div>
+                <div>
+                    <strong>My Workspace</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+            <a href="/logout" class="nav-link">
+                <i data-lucide="log-out"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Dashboard -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <span class="breadcrumb">Workspace / Overview</span>
+                <h1>SEO Overview</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="live-indicator">● System Online</span>
+
+                <button class="primary-button" onclick="openProjectModal()">
+                    + New Project
+                </button>
+            </div>
+
+        </header>
+
+        <!-- Welcome Section -->
+
+        <section class="welcome-section" id="overview">
+
+            <div>
+                <span class="eyebrow">YOUR SEO COMMAND CENTER</span>
+
+                <h2>Grow your search visibility.</h2>
+
+                <p>
+                    Research keywords, analyze competitors and improve
+                    your website's organic performance.
+                </p>
+            </div>
+
+            <div class="welcome-icon">
+                <i data-lucide="trending-up"></i>
+            </div>
+
+        </section>
+
+        <!-- Statistics -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>SEO Projects</span>
+                    <i data-lucide="folder-open"></i>
+                </div>
+
+                <h2 id="project-count">0</h2>
+                <small>Your tracked websites</small>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Tracked Keywords</span>
+                    <i data-lucide="search"></i>
+                </div>
+
+                <h2 id="keyword-count">0</h2>
+                <small>Keywords in your workspace</small>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Competitor Analyses</span>
+                    <i data-lucide="users"></i>
+                </div>
+
+                <h2>Ready</h2>
+                <small>Compare up to 4 competitors</small>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Content Audits</span>
+                    <i data-lucide="file-check"></i>
+                </div>
+
+                <h2>Ready</h2>
+                <small>Analyze website pages</small>
+
+            </div>
+
+        </section>
+
+        <!-- Projects and Activity -->
+
+        <section class="content-grid">
+
+            <div class="panel project-panel" id="projects">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Your Projects</h3>
+                        <p>Manage your connected websites</p>
+                    </div>
+
+                    <span class="panel-tag" id="project-tag">
+                        0 Projects
+                    </span>
+
+                </div>
+
+                <div class="empty-state" id="empty-projects">
+
+                    <div class="empty-icon">
+                        <i data-lucide="folder-plus"></i>
+                    </div>
+
+                    <h3>No projects yet</h3>
+
+                    <p>
+                        Add your WordPress website to start tracking
+                        its SEO performance.
+                    </p>
+
+                    <button class="primary-button" onclick="openProjectModal()">
+                        Create Your First Project
+                    </button>
+
+                </div>
+
+                <div class="saved-projects" id="saved-projects"></div>
+
+            </div>
+
+            <div class="panel activity-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Workspace Activity</h3>
+                        <p>Your latest SEO operations</p>
+                    </div>
+
+                </div>
+
+                <div class="activity-empty">
+                    <i data-lucide="activity"></i>
+                    <p>No activity recorded yet.</p>
+                    <small>Your SEO activities will appear here.</small>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SEO Toolkit -->
+
+        <section class="panel tools-panel">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h3>SEO Toolkit</h3>
+                    <p>Everything you need to improve search performance</p>
+                </div>
+
+            </div>
+
+            <div class="tools-grid">
+
+                <a href="/keywords" class="tool-card tool-card-active tool-card-visual visual-keywords">
+
+                    <div class="tool-icon red">
+                        <i data-lucide="search"></i>
+                    </div>
+
+                    <h4>Keyword Research</h4>
+
+                    <p>
+                        Discover keyword opportunities and search intent.
+                    </p>
+
+                    <span>Open Keyword Research →</span>
+
+                </a>
+
+                <a href="/competitor-analysis" class="tool-card tool-card-active tool-card-visual visual-competitors">
+
+                    <div class="tool-icon purple">
+                        <i data-lucide="target"></i>
+                    </div>
+
+                    <h4>Competitor Analysis</h4>
+
+                    <p>
+                        Compare competitor websites, SEO scores,
+                        content structure and technical issues.
+                    </p>
+
+                    <span>Open Competitor Analysis →</span>
+
+                </a>
+
+                <a href="/content-optimizer" class="tool-card tool-card-active tool-card-visual visual-content">
+
+                    <div class="tool-icon orange">
+                        <i data-lucide="file-edit"></i>
+                    </div>
+
+                    <h4>Content Optimizer</h4>
+
+                    <p>
+                        Improve content quality, readability and on-page SEO.
+                    </p>
+
+                    <span>Open Content Optimizer →</span>
+
+                </a>
+
+                <a href="/seo-audit" class="tool-card tool-card-active tool-card-visual visual-audit">
+
+                    <div class="tool-icon green">
+                        <i data-lucide="scan-search"></i>
+                    </div>
+
+                    <h4>Site Audit</h4>
+
+                    <p>
+                        Find technical SEO issues and optimization gaps.
+                    </p>
+
+                    <span>Open SEO Audit →</span>
+
+                </a>
+
+                <a href="/seo-reports" class="tool-card tool-card-active tool-card-visual visual-reports">
+
+                    <div class="tool-icon blue">
+                        <i data-lucide="chart-no-axes-combined"></i>
+                    </div>
+
+                    <h4>SEO Reports</h4>
+
+                    <p>
+                        Review saved SEO audits, scores and website performance history.
+                    </p>
+
+                    <span>View SEO Reports →</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- AI Assistant -->
+
+        <section class="ai-banner" id="ai-assistant">
+
+            <div class="ai-symbol">
+                <i data-lucide="bot"></i>
+            </div>
+
+            <div class="ai-description">
+
+                <span>POWERED BY OPENROUTER</span>
+
+                <h2>Meet your AI SEO Assistant</h2>
+
+                <p>
+                    Generate SEO ideas, research keywords and create
+                    search-optimized content with AI.
+                </p>
+
+            </div>
+
+            <a href="/ai-assistant" class="ai-button ai-button-active">
+                Open AI Assistant →
+            </a>
+
+        </section>
+
+        <!-- Footer -->
+
+        <footer>
+            <span>SEOAutomation</span>
+            <span>Private SEO Workspace · Version 1.0</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Add Project Modal -->
+
+<div class="modal-overlay" id="project-modal">
+
+    <div class="project-modal">
+
+        <div class="modal-header">
+
+            <h2>Add New Project</h2>
+
+            <button class="close-modal"
+                    onclick="closeProjectModal()">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="project-form">
+
+            <div class="project-form-group">
+
+                <label for="project-name">Project Name *</label>
+
+                <input
+                    type="text"
+                    id="project-name"
+                    placeholder="My Website"
+                    required
+                >
+
+            </div>
+
+            <div class="project-form-group">
+
+                <label for="website-url">Website URL *</label>
+
+                <input
+                    type="url"
+                    id="website-url"
+                    placeholder="https://example.com"
+                    required
+                >
+
+            </div>
+
+            <div class="project-form-group">
+
+                <label for="wordpress-url">WordPress Admin URL</label>
+
+                <input
+                    type="url"
+                    id="wordpress-url"
+                    placeholder="https://example.com/wp-admin"
+                >
+
+            </div>
+
+            <div class="form-message" id="form-message"></div>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick="closeProjectModal()"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="save-project-button"
+                    id="save-project-button"
+                >
+                    Save Project
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+    const modal = document.getElementById("project-modal");
+    const projectForm = document.getElementById("project-form");
+    const messageBox = document.getElementById("form-message");
+    const saveButton = document.getElementById("save-project-button");
+
+    // Open Project Modal
+
+    function openProjectModal() {
+        modal.classList.add("show");
+        messageBox.textContent = "";
+    }
+
+    // Close Project Modal
+
+    function closeProjectModal() {
+        modal.classList.remove("show");
+        projectForm.reset();
+        messageBox.textContent = "";
+    }
+
+    // Close Modal on Outside Click
+
+    modal.addEventListener("click", function(event) {
+
+        if (event.target === modal) {
+            closeProjectModal();
+        }
+
+    });
+
+    // Render Projects
+
+    function renderProjects(projects) {
+
+        const container = document.getElementById("saved-projects");
+        const emptyState = document.getElementById("empty-projects");
+
+        document.getElementById("project-count").textContent =
+            projects.length;
+
+        document.getElementById("project-tag").textContent =
+            projects.length +
+            (projects.length === 1 ? " Project" : " Projects");
+
+        container.innerHTML = "";
+
+        if (projects.length === 0) {
+
+            emptyState.style.display = "block";
+            return;
+
+        }
+
+        emptyState.style.display = "none";
+
+        projects.forEach(function(project) {
+
+            const card = document.createElement("div");
+            card.className = "saved-project-card";
+
+            const info = document.createElement("div");
+            info.className = "saved-project-info";
+
+            const heading = document.createElement("h4");
+            heading.textContent = project.name;
+
+            const website = document.createElement("a");
+
+            website.href = project.website_url;
+            website.target = "_blank";
+            website.rel = "noopener noreferrer";
+            website.textContent = project.website_url;
+
+            const wordpress = document.createElement("small");
+
+            wordpress.textContent = project.wordpress_url
+                ? "WordPress: " + project.wordpress_url
+                : "WordPress URL not added";
+
+            info.appendChild(heading);
+            info.appendChild(website);
+            info.appendChild(wordpress);
+
+            const badge = document.createElement("span");
+
+            badge.className = "project-badge";
+            badge.textContent = "Connected";
+
+            card.appendChild(info);
+            card.appendChild(badge);
+
+            container.appendChild(card);
+
+        });
+
+    }
+
+    // Load Projects from Backend
+
+    async function loadProjects() {
+
+        try {
+
+            const response = await fetch("/api/projects");
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+
+                throw new Error(
+                    result.message || "Could not load projects"
+                );
+
+            }
+
+            renderProjects(result.projects);
+
+        } catch (error) {
+
+            document.getElementById("saved-projects").textContent =
+                "Unable to load projects. Please refresh the page.";
+
+            console.error(error);
+
+        }
+
+    }
+
+    // Save New Project
+
+    projectForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        messageBox.textContent = "";
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        const projectData = {
+
+            name: document.getElementById("project-name").value.trim(),
+
+            website_url: document.getElementById("website-url").value.trim(),
+
+            wordpress_url: document.getElementById("wordpress-url").value.trim()
+
+        };
+
+        try {
+
+            const response = await fetch("/api/projects", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(projectData)
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+
+                throw new Error(
+                    result.message || "Could not save project"
+                );
+
+            }
+
+            closeProjectModal();
+
+            await loadProjects();
+
+        } catch (error) {
+
+            messageBox.textContent = error.message;
+
+        } finally {
+
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Project";
+
+        }
+
+    });
+
+    // Load Saved Keywords Count
+
+    async function loadKeywordCount() {
+
+        try {
+
+            const response = await fetch("/api/keywords");
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+                throw new Error(result.message || "Could not load keywords");
+            }
+
+            document.getElementById("keyword-count").textContent =
+                result.keywords.length;
+
+        } catch (error) {
+
+            console.error("Keyword count error:", error);
+
+        }
+
+    }
+
+    // Initialize Icons
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+    // Load Existing Projects and Keywords
+
+    loadProjects();
+    loadKeywordCount();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | SEOAutomation</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: linear-gradient(135deg, #f5f6fa, #eef1f8);
+            font-family: Arial, sans-serif;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 440px;
+            padding: 38px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(20, 30, 60, 0.10);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .auth-logo h1 {
+            margin: 0;
+            color: #e31e24;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .auth-logo p {
+            margin: 9px 0 0;
+            color: #737b8c;
+            font-size: 14px;
+        }
+
+        .auth-heading {
+            margin-bottom: 25px;
+        }
+
+        .auth-heading h2 {
+            margin: 0 0 8px;
+            color: #20283a;
+            font-size: 23px;
+        }
+
+        .auth-heading p {
+            margin: 0;
+            color: #7b8495;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333d50;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #dce1ea;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #e31e24;
+            box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.09);
+        }
+
+        .auth-button {
+            width: 100%;
+            height: 49px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #e31e24, #c8171d);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .auth-button:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .auth-footer {
+            margin-top: 24px;
+            text-align: center;
+            color: #7b8495;
+            font-size: 14px;
+        }
+
+        .auth-footer a {
+            color: #e31e24;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .flash-message {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: #bd2026;
+            font-size: 13px;
+        }
+
+        .flash-message.success {
+            background: #eaf8ef;
+            color: #207544;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <div class="auth-logo">
+            <h1>SEOAutomation</h1>
+            <p>Smarter SEO. Better Growth.</p>
+        </div>
+
+        <div class="auth-heading">
+            <h2>Create your account</h2>
+            <p>Start managing your SEO projects in one place.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.signup') }}">
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    maxlength="150"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    maxlength="255"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Create a password (minimum 8 characters)"
+                    minlength="8"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="auth-button">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a href="{{ url_for('auth.login') }}">Login</a>
+        </div>
+
+    </main>
+
+</body>
+</html>

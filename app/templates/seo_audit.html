@@ -1,0 +1,1323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Audit | SEOAutomation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --sidebar: #0e1728;
+            --card: #111c30;
+            --card-light: #17243a;
+            --border: #25334b;
+            --text: #f1f5fb;
+            --muted: #91a0b8;
+            --red: #e31e24;
+            --red-dark: #c8171d;
+            --green: #19b981;
+            --yellow: #f5a623;
+            --blue: #5797ff;
+            --shadow: 0 12px 35px rgba(0, 0, 0, .18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select {
+            font-family: inherit;
+        }
+
+        .topbar {
+            min-height: 76px;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: white;
+            box-shadow: 0 5px 18px rgba(227, 30, 36, .3);
+        }
+
+        .brand-name span {
+            color: var(--red);
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .back-link:hover {
+            color: white;
+            border-color: var(--red);
+            background: rgba(227, 30, 36, .1);
+        }
+
+        .container {
+            width: min(1240px, 92%);
+            margin: 38px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 27px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #ff777b;
+            background: rgba(227, 30, 36, .12);
+            border: 1px solid rgba(227, 30, 36, .22);
+            padding: 7px 12px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--red);
+        }
+
+        .page-heading h1 {
+            font-size: clamp(28px, 4vw, 37px);
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            margin-bottom: 9px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .audit-panel {
+            background: linear-gradient(145deg, #142139, #101a2c);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+        }
+
+        .panel-header {
+            margin-bottom: 22px;
+        }
+
+        .panel-header h2 {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .panel-header p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .project-picker {
+            margin-bottom: 16px;
+        }
+
+        .field-label {
+            display: block;
+            color: #bdc8d9;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .project-select,
+        .url-input {
+            width: 100%;
+            height: 49px;
+            padding: 0 15px;
+            background: #0b1424;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .project-select:focus,
+        .url-input:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(227, 30, 36, .1);
+        }
+
+        .project-select option {
+            background: #111c30;
+            color: white;
+        }
+
+        .project-hint {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .url-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .url-input {
+            flex: 1;
+            min-width: 0;
+            height: 53px;
+        }
+
+        .audit-button {
+            height: 53px;
+            padding: 0 24px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(227, 30, 36, .22);
+            transition: .2s;
+        }
+
+        .audit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 22px rgba(227, 30, 36, .3);
+        }
+
+        .audit-button:disabled {
+            opacity: .6;
+            cursor: wait;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 17px;
+            color: #ff777b;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .error-message {
+            display: none;
+            margin-top: 15px;
+            padding: 13px 15px;
+            background: rgba(227, 30, 36, .12);
+            border: 1px solid rgba(227, 30, 36, .3);
+            color: #ff9296;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 35px 0 19px;
+        }
+
+        .results-heading h2 {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .results-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .status-pill {
+            padding: 8px 13px;
+            border-radius: 30px;
+            background: rgba(25, 185, 129, .12);
+            border: 1px solid rgba(25, 185, 129, .25);
+            color: #43d9a4;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 19px;
+        }
+
+        .summary-card {
+            min-width: 0;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .score-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: linear-gradient(135deg, #18253c, #301b2a);
+            border-color: rgba(227, 30, 36, .3);
+        }
+
+        .score-circle {
+            width: 94px;
+            height: 94px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--red) 0deg,
+                var(--red) 0deg,
+                #29364c 0deg
+            );
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: "";
+            position: absolute;
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: #18253c;
+        }
+
+        .score-circle-inner {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 23px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-total {
+            font-size: 9px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .card-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--muted);
+            letter-spacing: .7px;
+            margin-bottom: 11px;
+        }
+
+        .score-description {
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .score-note {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .metric-value {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .metric-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .metric-green {
+            color: var(--green);
+        }
+
+        .metric-yellow {
+            color: var(--yellow);
+        }
+
+        .metric-red {
+            color: #ff777b;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .detail-card {
+            min-width: 0;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .detail-card h3 {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 18px;
+        }
+
+        .category-group {
+            margin-bottom: 19px;
+        }
+
+        .category-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .category-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            margin-bottom: 5px;
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .category-heading strong {
+            font-size: 11px;
+        }
+
+        .category-count {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 13px 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, .055);
+        }
+
+        .check-item:last-child {
+            border-bottom: none;
+        }
+
+        .check-icon {
+            width: 25px;
+            height: 25px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .check-pass {
+            background: rgba(25, 185, 129, .13);
+            color: #43d9a4;
+        }
+
+        .check-fail {
+            background: rgba(227, 30, 36, .14);
+            color: #ff777b;
+        }
+
+        .check-warning {
+            background: rgba(245, 166, 35, .13);
+            color: #ffc15b;
+        }
+
+        .check-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .check-text strong {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .check-text small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .info-row {
+            padding: 13px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 9px;
+            color: var(--muted);
+            font-weight: 800;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            font-size: 11px;
+            line-height: 1.7;
+            color: #d9e2f0;
+            overflow-wrap: anywhere;
+        }
+
+        .info-value.empty {
+            color: #ff777b;
+        }
+
+        .footer {
+            text-align: center;
+            color: #65748b;
+            font-size: 10px;
+            padding: 32px 0;
+        }
+
+        @media (max-width: 950px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .topbar {
+                padding: 0 4%;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .back-link {
+                padding: 9px 10px;
+                font-size: 10px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 27px auto;
+            }
+
+            .audit-panel {
+                padding: 18px;
+            }
+
+            .url-form {
+                flex-direction: column;
+            }
+
+            .audit-button {
+                width: 100%;
+            }
+
+            .summary-grid,
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .score-card {
+                justify-content: flex-start;
+            }
+
+            .results-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-name">SEO<span>Automation</span></div>
+    </div>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Technical SEO Workspace
+        </div>
+
+        <h1>Website SEO Audit</h1>
+
+        <p>
+            Analyze your website's SEO health, identify technical issues
+            and discover opportunities to improve search visibility.
+        </p>
+    </section>
+
+    <section class="audit-panel">
+
+        <div class="panel-header">
+            <h2>Start a New Audit</h2>
+            <p>Analyze a public client website or your local development website.</p>
+        </div>
+
+        <div class="project-picker">
+            <label class="field-label" for="projectSelect">
+                Choose a Saved Client Project (Optional)
+            </label>
+
+            <select id="projectSelect" class="project-select">
+                <option value="">Loading saved projects...</option>
+            </select>
+
+            <p class="project-hint" id="projectHint">
+                Select a saved project to automatically fill its website URL.
+            </p>
+        </div>
+
+        <form id="auditForm" class="url-form">
+
+            <input
+                type="url"
+                id="websiteUrl"
+                class="url-input"
+                placeholder="https://example.com or http://localhost:8081"
+                required
+            >
+
+            <button type="submit" class="audit-button" id="auditButton">
+                Run SEO Audit →
+            </button>
+
+        </form>
+
+        <div class="loading" id="loadingMessage">
+            Analyzing website and checking SEO factors...
+        </div>
+
+        <div class="error-message" id="errorMessage" role="alert"></div>
+
+    </section>
+
+
+    <section class="results" id="results">
+
+        <div class="results-heading">
+            <div>
+                <h2>Audit Overview</h2>
+                <p id="auditedWebsite">Website analysis results</p>
+            </div>
+
+            <span class="status-pill" id="auditStatus">
+                Audit Completed
+            </span>
+        </div>
+
+
+        <div class="summary-grid">
+
+            <div class="summary-card score-card">
+
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-circle-inner">
+                        <div class="score-number" id="scoreValue">0</div>
+                        <div class="score-total">OUT OF 100</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card-label">SEO HEALTH SCORE</div>
+                    <div class="score-description" id="scoreDescription">
+                        Awaiting analysis
+                    </div>
+                    <div class="score-note" id="scoreNote">
+                        Based on available SEO checks
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+                <div class="card-label">PASSED CHECKS</div>
+                <div class="metric-value metric-green" id="passedValue">0</div>
+                <div class="metric-note">SEO checks passed</div>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="card-label">NEEDS ATTENTION</div>
+                <div class="metric-value metric-yellow" id="failedValue">0</div>
+                <div class="metric-note">Warnings and failed checks</div>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="card-label">HTTP STATUS</div>
+                <div class="metric-value" id="httpValue">—</div>
+                <div class="metric-note">Website response status</div>
+            </div>
+
+        </div>
+
+
+        <div class="detail-grid">
+
+            <div class="detail-card">
+
+                <h3>SEO Checklist</h3>
+                <p class="section-subtitle">
+                    Detailed analysis organized by SEO category
+                </p>
+
+                <div id="checksList"></div>
+
+            </div>
+
+
+            <div class="detail-card">
+
+                <h3>Page Information</h3>
+                <p class="section-subtitle">
+                    Basic information extracted from the website
+                </p>
+
+                <div id="pageInformation"></div>
+
+            </div>
+
+
+            <div class="detail-card">
+
+                <h3>Headings Analysis</h3>
+                <p class="section-subtitle">
+                    Heading structure detected on the page
+                </p>
+
+                <div id="headingsInformation"></div>
+
+            </div>
+
+
+            <div class="detail-card">
+
+                <h3>Link Analysis</h3>
+                <p class="section-subtitle">
+                    Internal and external link information
+                </p>
+
+                <div id="linksInformation"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        SEOAutomation · Website Analysis Workspace
+    </footer>
+
+</main>
+
+
+<script>
+    const auditForm = document.getElementById("auditForm");
+    const auditButton = document.getElementById("auditButton");
+    const loadingMessage = document.getElementById("loadingMessage");
+    const errorMessage = document.getElementById("errorMessage");
+    const results = document.getElementById("results");
+
+    const projectSelect = document.getElementById("projectSelect");
+    const projectHint = document.getElementById("projectHint");
+    const websiteInput = document.getElementById("websiteUrl");
+
+
+    // Load saved projects
+    async function loadSavedProjects() {
+
+        projectSelect.innerHTML =
+            '<option value="">Select a saved project</option>';
+
+        try {
+
+            const response = await fetch("/api/projects");
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(
+                    data.message || "Could not load saved projects."
+                );
+            }
+
+            const projects = Array.isArray(data.projects)
+                ? data.projects
+                : [];
+
+            if (projects.length === 0) {
+
+                projectSelect.innerHTML =
+                    '<option value="">No saved projects found</option>';
+
+                projectHint.textContent =
+                    "No saved projects yet. Enter a website URL manually.";
+
+                return;
+            }
+
+            projects.forEach((project) => {
+
+                const option = document.createElement("option");
+
+                option.value = project.id;
+                option.textContent = project.name;
+                option.dataset.websiteUrl = project.website_url || "";
+
+                projectSelect.appendChild(option);
+
+            });
+
+            projectHint.textContent =
+                `${projects.length} saved project(s) available.`;
+
+        } catch (error) {
+
+            projectSelect.innerHTML =
+                '<option value="">Could not load saved projects</option>';
+
+            projectHint.textContent =
+                "Saved projects could not be loaded. Enter a URL manually.";
+
+        }
+
+    }
+
+
+    // Select saved project
+    projectSelect.addEventListener("change", () => {
+
+        const selectedOption =
+            projectSelect.options[projectSelect.selectedIndex];
+
+        if (!projectSelect.value) {
+            return;
+        }
+
+        const websiteUrl =
+            selectedOption.dataset.websiteUrl || "";
+
+        if (websiteUrl) {
+
+            websiteInput.value = websiteUrl;
+
+            projectHint.textContent =
+                `Website URL loaded: ${websiteUrl}`;
+
+        } else {
+
+            projectHint.textContent =
+                "This project does not have a saved website URL. Enter one manually.";
+
+        }
+
+    });
+
+
+    // Safe value handling
+    function safeValue(value, fallback = "Not available") {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ""
+        ) {
+            return fallback;
+        }
+
+        return String(value);
+
+    }
+
+
+    // Add information row
+    function addInfo(container, label, value) {
+
+        const row = document.createElement("div");
+        row.className = "info-row";
+
+        const heading = document.createElement("div");
+        heading.className = "info-label";
+        heading.textContent = label;
+
+        const content = document.createElement("div");
+        content.className = "info-value";
+
+        const isEmpty =
+            value === null ||
+            value === undefined ||
+            value === "";
+
+        content.textContent = safeValue(value);
+
+        if (isEmpty) {
+            content.classList.add("empty");
+        }
+
+        row.append(heading, content);
+        container.appendChild(row);
+
+    }
+
+
+    // Display category-wise SEO checks
+    function showChecks(checks) {
+
+        const container = document.getElementById("checksList");
+
+        container.replaceChildren();
+
+        if (!Array.isArray(checks) || checks.length === 0) {
+
+            container.textContent = "No SEO checks were returned.";
+
+            return;
+        }
+
+        const categories = [
+            "On-Page SEO",
+            "Technical SEO",
+            "Mobile SEO",
+            "Social SEO",
+            "Structured Data",
+            "Other Checks"
+        ];
+
+        const groupedChecks = {};
+
+        checks.forEach((check) => {
+
+            const category = categories.includes(check.category)
+                ? check.category
+                : "Other Checks";
+
+            if (!groupedChecks[category]) {
+                groupedChecks[category] = [];
+            }
+
+            groupedChecks[category].push(check);
+
+        });
+
+
+        categories.forEach((category) => {
+
+            const categoryChecks = groupedChecks[category];
+
+            if (!categoryChecks || categoryChecks.length === 0) {
+                return;
+            }
+
+            const group = document.createElement("div");
+            group.className = "category-group";
+
+            const heading = document.createElement("div");
+            heading.className = "category-heading";
+
+            const title = document.createElement("strong");
+            title.textContent = category;
+
+            const count = document.createElement("span");
+            count.className = "category-count";
+            count.textContent = `${categoryChecks.length} checks`;
+
+            heading.append(title, count);
+            group.appendChild(heading);
+
+
+            categoryChecks.forEach((check) => {
+
+                const item = document.createElement("div");
+                item.className = "check-item";
+
+                const status = check.status || "warning";
+
+                const icon = document.createElement("div");
+
+                icon.className =
+                    "check-icon " +
+                    (
+                        status === "good"
+                            ? "check-pass"
+                            : status === "error"
+                                ? "check-fail"
+                                : "check-warning"
+                    );
+
+                icon.textContent =
+                    status === "good"
+                        ? "✓"
+                        : status === "error"
+                            ? "!"
+                            : "•";
+
+
+                const text = document.createElement("div");
+                text.className = "check-text";
+
+                const title = document.createElement("strong");
+                title.textContent = check.name || "SEO Check";
+
+                const description = document.createElement("small");
+
+                const details = check.details || "";
+                const recommendation = check.recommendation || "";
+
+                description.textContent = [
+                    details,
+                    recommendation
+                ].filter(Boolean).join(" — ");
+
+                text.append(title, description);
+                item.append(icon, text);
+
+                group.appendChild(item);
+
+            });
+
+            container.appendChild(group);
+
+        });
+
+    }
+
+
+    // Display audit results
+    function displayResults(data) {
+
+        const checks = Array.isArray(data.checks)
+            ? data.checks
+            : [];
+
+        const passed = checks.filter(
+            check => check.status === "good"
+        ).length;
+
+        const warnings = checks.filter(
+            check => check.status === "warning"
+        ).length;
+
+        const failed = checks.filter(
+            check => check.status === "error"
+        ).length;
+
+        const needsAttention = warnings + failed;
+
+        const score = Number.isFinite(Number(data.score))
+            ? Math.max(0, Math.min(100, Number(data.score)))
+            : checks.length
+                ? Math.round((passed / checks.length) * 100)
+                : 0;
+
+
+        // Score circle
+        document.getElementById("scoreValue").textContent = score;
+
+        const scoreCircle = document.getElementById("scoreCircle");
+
+        const scoreColor =
+            score >= 80
+                ? "#19b981"
+                : score >= 50
+                    ? "#f5a623"
+                    : "#e31e24";
+
+        scoreCircle.style.background =
+            `conic-gradient(${scoreColor} ${score * 3.6}deg, #29364c 0deg)`;
+
+
+        // Score description
+        document.getElementById("scoreDescription").textContent =
+            score >= 80
+                ? "Excellent SEO Health"
+                : score >= 50
+                    ? "Moderate SEO Health"
+                    : "Needs Improvement";
+
+        document.getElementById("scoreNote").textContent =
+            `${passed} of ${checks.length} checks passed`;
+
+
+        // Summary cards
+        document.getElementById("passedValue").textContent = passed;
+
+        document.getElementById("failedValue").textContent =
+            needsAttention;
+
+        document.getElementById("httpValue").textContent =
+            data.http_status ?? "—";
+
+        document.getElementById("auditedWebsite").textContent =
+            safeValue(data.url, "Website analysis results");
+
+
+        // Status
+        document.getElementById("auditStatus").textContent =
+            `HTTP ${data.http_status || "Completed"}`;
+
+
+        // Category-wise checklist
+        showChecks(checks);
+
+
+        // Page information
+        const pageInfo =
+            document.getElementById("pageInformation");
+
+        pageInfo.replaceChildren();
+
+        addInfo(pageInfo, "Website URL", data.url);
+        addInfo(pageInfo, "SEO Title", data.title);
+        addInfo(pageInfo, "Meta Description", data.description);
+        addInfo(pageInfo, "Canonical URL", data.canonical);
+
+
+        // Headings analysis
+        const headings =
+            document.getElementById("headingsInformation");
+
+        headings.replaceChildren();
+
+        const headingData = data.headings || {};
+
+        addInfo(
+            headings,
+            "H1 Headings",
+            Array.isArray(headingData.h1)
+                ? headingData.h1.join(" | ") || null
+                : null
+        );
+
+        addInfo(
+            headings,
+            "H2 Headings",
+            Array.isArray(headingData.h2)
+                ? headingData.h2.join(" | ") || null
+                : null
+        );
+
+
+        // Link analysis
+        const links =
+            document.getElementById("linksInformation");
+
+        links.replaceChildren();
+
+        const linkData = data.links || {};
+
+        addInfo(
+            links,
+            "Internal Links",
+            linkData.internal ?? null
+        );
+
+        addInfo(
+            links,
+            "External Links",
+            linkData.external ?? null
+        );
+
+        addInfo(
+            links,
+            "Total Images",
+            data.images?.total ?? null
+        );
+
+        addInfo(
+            links,
+            "Images Missing Alt",
+            data.images?.missing_alt ?? null
+        );
+
+
+        // Show results
+        results.style.display = "block";
+
+        results.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }
+
+
+    // Run SEO audit
+    auditForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const url = websiteInput.value.trim();
+
+        errorMessage.style.display = "none";
+        errorMessage.textContent = "";
+
+        if (!url) {
+
+            errorMessage.textContent =
+                "Please enter a website URL.";
+
+            errorMessage.style.display = "block";
+
+            return;
+        }
+
+        auditButton.disabled = true;
+        auditButton.textContent = "Analyzing...";
+
+        loadingMessage.style.display = "block";
+        results.style.display = "none";
+
+
+        try {
+
+            const response = await fetch("/api/seo-audit", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    url: url
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+
+                throw new Error(
+                    data.message || "SEO audit could not be completed."
+                );
+
+            }
+
+            displayResults(data);
+
+        } catch (error) {
+
+            errorMessage.textContent =
+                error.message ||
+                "Something went wrong while analyzing the website.";
+
+            errorMessage.style.display = "block";
+
+        } finally {
+
+            auditButton.disabled = false;
+            auditButton.textContent = "Run SEO Audit →";
+
+            loadingMessage.style.display = "none";
+
+        }
+
+    });
+
+
+    // Initialize page
+    loadSavedProjects();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Search Console | SEOAutomation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/google_search_console.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="page-header">
+        <div>
+            <h1>Google Search Console</h1>
+            <p>Connect Google Search Console properties to your SEOAutomation projects.</p>
+        </div>
+        <a href="/dashboard" class="back-btn">Back to Dashboard</a>
+    </header>
+
+    <section class="connection-card">
+        <h2>Connect Google Account</h2>
+        <p>Select your project and authorize access to its Search Console data.</p>
+
+        <form id="connectForm">
+            <label for="projectSelect">Select Project</label>
+            <select id="projectSelect" required>
+                <option value="">Loading projects...</option>
+            </select>
+
+            <button type="submit" id="connectBtn">Connect Google Search Console</button>
+        </form>
+
+        <p id="message" class="message"></p>
+    </section>
+
+    <section class="connections-section">
+        <h2>Connected Accounts</h2>
+        <div id="connectionsList">
+            <p>Loading connections...</p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+const projectSelect = document.getElementById("projectSelect");
+const connectForm = document.getElementById("connectForm");
+const connectBtn = document.getElementById("connectBtn");
+const message = document.getElementById("message");
+const connectionsList = document.getElementById("connectionsList");
+
+async function loadProjects() {
+    try {
+        const response = await fetch("/api/projects");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load projects.");
+        }
+
+        projectSelect.innerHTML = '<option value="">Choose a project</option>';
+
+        const projects = Array.isArray(data) ? data : data.projects || [];
+
+        projects.forEach(project => {
+            const option = document.createElement("option");
+            option.value = project.id;
+            option.textContent = project.name;
+            projectSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        projectSelect.innerHTML = '<option value="">Could not load projects</option>';
+        message.textContent = error.message;
+        message.className = "message error";
+    }
+}
+
+async function loadConnections() {
+    try {
+        const response = await fetch("/api/google-search-console/connections");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load connections.");
+        }
+
+        const connections = Array.isArray(data) ? data : data.connections || [];
+
+        connectionsList.innerHTML = "";
+
+        if (!connections.length) {
+            connectionsList.textContent = "No Google Search Console accounts connected yet.";
+            return;
+        }
+
+        for (const connection of connections) {
+            const card = document.createElement("div");
+            card.className = "website-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = connection.project_name || `Project ${connection.project_id}`;
+
+            const status = document.createElement("p");
+            status.textContent = `Status: ${connection.connection_status}`;
+
+            const propertiesButton = document.createElement("button");
+            propertiesButton.textContent = "View Search Console Properties";
+            propertiesButton.addEventListener("click", () => {
+                loadProperties(connection.id, card);
+            });
+
+            const disconnectButton = document.createElement("button");
+            disconnectButton.textContent = "Disconnect";
+            disconnectButton.className = "disconnect-btn";
+            disconnectButton.addEventListener("click", () => {
+                disconnectConnection(connection.id);
+            });
+
+            card.append(heading, status, propertiesButton, disconnectButton);
+            connectionsList.appendChild(card);
+        }
+
+    } catch (error) {
+        connectionsList.textContent = error.message;
+    }
+}
+
+async function loadProperties(connectionId, card) {
+    try {
+        const response = await fetch(`/api/google-search-console/${connectionId}/properties`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load properties.");
+        }
+
+        const properties = Array.isArray(data) ? data : data.properties || [];
+
+        let propertyList = card.querySelector(".property-list");
+
+        if (!propertyList) {
+            propertyList = document.createElement("div");
+            propertyList.className = "property-list";
+            card.appendChild(propertyList);
+        }
+
+        propertyList.innerHTML = "";
+
+        if (!properties.length) {
+            propertyList.textContent = "No Search Console properties found for this account.";
+            return;
+        }
+
+        properties.forEach(property => {
+            const item = document.createElement("p");
+            item.textContent = property.siteUrl || property.site_url || "Unknown property";
+            propertyList.appendChild(item);
+        });
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function disconnectConnection(connectionId) {
+    if (!confirm("Are you sure you want to disconnect this Google account?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/api/google-search-console/connections/${connectionId}`,
+            { method: "DELETE" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to disconnect account.");
+        }
+
+        await loadConnections();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+connectForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const projectId = projectSelect.value;
+
+    if (!projectId) {
+        message.textContent = "Please select a project first.";
+        message.className = "message error";
+        return;
+    }
+
+    connectBtn.disabled = true;
+    connectBtn.textContent = "Connecting...";
+    message.textContent = "";
+
+    try {
+        const response = await fetch("/google-search-console/connect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ project_id: Number(projectId) })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to start Google connection.");
+        }
+
+        if (!data.authorization_url) {
+            throw new Error("Google authorization URL was not returned.");
+        }
+
+        window.location.href = data.authorization_url;
+
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = "message error";
+        connectBtn.disabled = false;
+        connectBtn.textContent = "Connect Google Search Console";
+    }
+});
+
+loadProjects();
+loadConnections();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Optimizer | SEOAutomation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --sidebar: #101a2c;
+            --card: #131f33;
+            --border: #26364d;
+            --red: #e31e24;
+            --text: #f5f7fb;
+            --muted: #91a0b7;
+            --green: #27c58b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 42px;
+            padding-left: 8px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #e31e24, #a90e14);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+        }
+
+        .nav-label {
+            color: #71829b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 0 10px 14px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 5px;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            background: rgba(227, 30, 36, .13);
+        }
+
+        .nav-link.active {
+            border-left: 3px solid var(--red);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 16px 10px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(227, 30, 36, .14);
+            color: #ff777c;
+            display: grid;
+            place-items: center;
+        }
+
+        .card-heading h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .card-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: #dbe3ef;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .optional {
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            background: #0b1628;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 13px 14px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(227, 30, 36, .10);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #65758d;
+        }
+
+        textarea {
+            min-height: 230px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .content-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #e31e24, #bd151b);
+            color: white;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 20px rgba(227, 30, 36, .2);
+        }
+
+        .primary-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #0b1628;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--red);
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .notice {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .notice.error {
+            display: block;
+            background: rgba(227, 30, 36, .12);
+            border: 1px solid rgba(227, 30, 36, .3);
+            color: #ff9296;
+        }
+
+        .notice.success {
+            display: block;
+            background: rgba(39, 197, 139, .10);
+            border: 1px solid rgba(39, 197, 139, .25);
+            color: #6ee7b7;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            font-size: 18px;
+        }
+
+        .result-content {
+            background: #0b1628;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            color: #dbe3ef;
+            font-size: 13px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .result-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        .spinner {
+            width: 17px;
+            height: 17px;
+            border: 2px solid #45546b;
+            border-top-color: var(--red);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                padding: 16px;
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .brand {
+                margin-bottom: 18px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">
+                <i data-lucide="trending-up" size="21"></i>
+            </div>
+            <span>SEOAutomation</span>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a href="/dashboard" class="nav-link">
+            <i data-lucide="layout-dashboard" size="17"></i>
+            Dashboard
+        </a>
+
+        <a href="/keywords" class="nav-link">
+            <i data-lucide="search" size="17"></i>
+            Keyword Research
+        </a>
+
+        <a href="/competitor-analysis" class="nav-link">
+            <i data-lucide="users" size="17"></i>
+            Competitor Analysis
+        </a>
+
+        <a href="/content-optimizer" class="nav-link active">
+            <i data-lucide="file-edit" size="17"></i>
+            Content Optimizer
+        </a>
+
+        <a href="/seo-audit" class="nav-link">
+            <i data-lucide="activity" size="17"></i>
+            SEO Audit
+        </a>
+
+        <a href="/seo-reports" class="nav-link">
+            <i data-lucide="chart-no-axes-combined" size="17"></i>
+            SEO Reports
+        </a>
+
+        <a href="/ai-assistant" class="nav-link">
+            <i data-lucide="bot" size="17"></i>
+            AI Assistant
+        </a>
+
+        <a href="/wordpress" class="nav-link">
+            <i data-lucide="globe" size="17"></i>
+            WordPress
+        </a>
+
+        <div class="sidebar-bottom">
+            SEOAutomation<br>
+            Content Optimization Tool
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <div class="breadcrumb">Dashboard / SEO Tools / Content Optimizer</div>
+                <h1 class="page-title">Content Optimizer</h1>
+                <p class="page-subtitle">
+                    Improve your content structure, readability and on-page SEO with AI.
+                </p>
+            </div>
+
+            <a href="/dashboard" class="back-link">
+                <i data-lucide="arrow-left" size="15"></i>
+                Dashboard
+            </a>
+        </div>
+
+        <div id="notice" class="notice"></div>
+
+        <section class="card">
+            <div class="card-heading">
+                <div class="card-icon">
+                    <i data-lucide="file-edit" size="19"></i>
+                </div>
+                <div>
+                    <h2>Optimize Your Content</h2>
+                    <p>Provide your content and optional SEO details.</p>
+                </div>
+            </div>
+
+            <form id="optimizerForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="websiteUrl">
+                            Website URL <span class="optional">(Optional)</span>
+                        </label>
+                        <input
+                            type="url"
+                            id="websiteUrl"
+                            placeholder="https://example.com"
+                            maxlength="2048"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="targetKeyword">
+                            Target Keyword <span class="optional">(Optional)</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="targetKeyword"
+                            placeholder="Enter your target keyword"
+                            maxlength="200"
+                        >
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="content">Content to Optimize</label>
+                        <textarea
+                            id="content"
+                            maxlength="10000"
+                            placeholder="Paste your article, page content or website text here..."
+                            required
+                        ></textarea>
+
+                        <div class="content-meta">
+                            <span>Maximum 10,000 characters</span>
+                            <span id="charCount">0 / 10,000</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="button-row">
+                    <span class="result-note">
+                        AI will analyze and suggest improvements. Your website will not be changed automatically.
+                    </span>
+
+                    <button type="submit" class="primary-btn" id="optimizeBtn">
+                        <i data-lucide="sparkles" size="16"></i>
+                        Optimize Content
+                    </button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    AI is analyzing your content. Please wait...
+                </div>
+
+            </form>
+        </section>
+
+        <section class="card results" id="resultsSection">
+
+            <div class="results-header">
+                <div class="card-heading" style="margin-bottom:0;">
+                    <div class="card-icon">
+                        <i data-lucide="check-circle" size="19"></i>
+                    </div>
+                    <div>
+                        <h2>Optimization Results</h2>
+                        <p>Your AI-generated SEO recommendations</p>
+                    </div>
+                </div>
+
+                <button type="button" class="secondary-btn" id="copyBtn">
+                    <i data-lucide="copy" size="14"></i>
+                    Copy Results
+                </button>
+            </div>
+
+            <div class="result-content" id="resultContent"></div>
+
+            <p class="result-note">
+                Review the AI suggestions before publishing. Recommendations are not a guarantee of search ranking improvements.
+            </p>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    const form = document.getElementById("optimizerForm");
+    const contentInput = document.getElementById("content");
+    const charCount = document.getElementById("charCount");
+    const optimizeBtn = document.getElementById("optimizeBtn");
+    const loading = document.getElementById("loading");
+    const notice = document.getElementById("notice");
+    const resultsSection = document.getElementById("resultsSection");
+    const resultContent = document.getElementById("resultContent");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let latestResult = "";
+
+    contentInput.addEventListener("input", function () {
+        charCount.textContent =
+            `${contentInput.value.length.toLocaleString()} / 10,000`;
+    });
+
+    function showNotice(message, type) {
+        notice.textContent = message;
+        notice.className = "notice " + type;
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const content = contentInput.value.trim();
+        const targetKeyword =
+            document.getElementById("targetKeyword").value.trim();
+        const websiteUrl =
+            document.getElementById("websiteUrl").value.trim();
+
+        if (!content) {
+            showNotice("Please enter the content you want to optimize.", "error");
+            return;
+        }
+
+        if (content.length > 10000) {
+            showNotice("Content cannot exceed 10,000 characters.", "error");
+            return;
+        }
+
+        if (websiteUrl && !/^https?:\/\/.+/i.test(websiteUrl)) {
+            showNotice("Please enter a valid website URL starting with http:// or https://.", "error");
+            return;
+        }
+
+        optimizeBtn.disabled = true;
+        loading.style.display = "flex";
+        notice.className = "notice";
+        resultsSection.style.display = "none";
+
+        try {
+            const response = await fetch("/api/content-optimizer", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    content: content,
+                    target_keyword: targetKeyword,
+                    website_url: websiteUrl
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(
+                    data.message || "Content optimization failed."
+                );
+            }
+
+            latestResult = data.answer || "";
+
+            if (!latestResult) {
+                throw new Error("The AI returned an empty result. Please try again.");
+            }
+
+            resultContent.textContent = latestResult;
+            resultsSection.style.display = "block";
+
+            showNotice("Your content has been optimized successfully.", "success");
+
+            resultsSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+            showNotice(error.message, "error");
+        } finally {
+            optimizeBtn.disabled = false;
+            loading.style.display = "none";
+        }
+    });
+
+    copyBtn.addEventListener("click", async function () {
+        if (!latestResult) return;
+
+        try {
+            await navigator.clipboard.writeText(latestResult);
+            copyBtn.innerHTML = '<i data-lucide="check" size="14"></i> Copied';
+            lucide.createIcons();
+
+            setTimeout(() => {
+                copyBtn.innerHTML = '<i data-lucide="copy" size="14"></i> Copy Results';
+                lucide.createIcons();
+            }, 1800);
+
+        } catch (error) {
+            showNotice("Could not copy results. Please select and copy the text manually.", "error");
+        }
+    });
+</script>
+
+</body>
+</html>

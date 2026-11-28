@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEOAutomation | WordPress</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+        .wp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .wp-header p {
+            color: #777;
+            margin-top: 7px;
+        }
+
+        .wp-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .wp-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .wp-card span {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .wp-card h2 {
+            font-size: 27px;
+            margin: 10px 0 0;
+            color: #222;
+        }
+
+        .wp-connection {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wp-dot {
+            width: 9px;
+            height: 9px;
+            background: #16a34a;
+            border-radius: 50%;
+        }
+
+        .wp-posts-panel {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .wp-posts-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .wp-posts-heading h3 {
+            margin-bottom: 6px;
+        }
+
+        .wp-posts-heading p {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .wp-post-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .wp-post {
+            border: 1px solid #eee;
+            padding: 19px;
+            border-radius: 11px;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .wp-post h4 {
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .wp-post p {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .wp-post small {
+            color: #999;
+        }
+
+        .wp-post a {
+            color: #e31e24;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .wp-message {
+            padding: 25px;
+            text-align: center;
+            color: #777;
+        }
+
+        .wp-button {
+            background: #e31e24;
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .wp-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .wp-error {
+            color: #d71920;
+        }
+
+        @media(max-width: 750px) {
+            .wp-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .wp-post {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">S</div>
+            <div>
+                <h2>SEOAutomation</h2>
+                <span>SEO Growth Platform</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="/" class="nav-link">
+                <i data-lucide="layout-dashboard"></i> Overview
+            </a>
+            <a href="/#projects" class="nav-link">
+                <i data-lucide="folder"></i> Projects
+            </a>
+            <a href="/#keywords" class="nav-link">
+                <i data-lucide="search"></i> Keyword Research
+            </a>
+            <a href="/#competitors" class="nav-link">
+                <i data-lucide="users"></i> Competitor Analysis
+            </a>
+            <a href="/#content" class="nav-link">
+                <i data-lucide="file-text"></i> Content Optimizer
+            </a>
+            <a href="/#audits" class="nav-link">
+                <i data-lucide="scan-search"></i> Site Audit
+            </a>
+            <a href="/#reports" class="nav-link">
+                <i data-lucide="chart-no-axes-combined"></i> SEO Reports
+            </a>
+        </nav>
+
+        <div class="nav-label tools-label">AI & INTEGRATIONS</div>
+
+        <nav class="navigation">
+            <a href="/#ai-assistant" class="nav-link">
+                <i data-lucide="bot"></i> AI SEO Assistant
+            </a>
+            <a href="/wordpress" class="nav-link active">
+                <i data-lucide="globe"></i> WordPress
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Workspace Active</strong>
+                    <small>Local environment</small>
+                </div>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">RI</div>
+                <div>
+                    <strong>My Workspace</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Workspace / Integrations / WordPress</span>
+                <h1>WordPress Integration</h1>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="eyebrow">WEBSITE INTEGRATION</span>
+                <h2>Manage your WordPress content.</h2>
+                <p>Connect your website and review its published posts directly from SEOAutomation.</p>
+            </div>
+            <div class="welcome-icon">
+                <i data-lucide="globe"></i>
+            </div>
+        </section>
+
+        <section class="wp-summary">
+
+            <div class="wp-card">
+                <span>Connected Website</span>
+                <h2 id="website-name">Loading...</h2>
+            </div>
+
+            <div class="wp-card">
+                <span>Published Posts</span>
+                <h2 id="post-count">0</h2>
+            </div>
+
+            <div class="wp-card">
+                <span>Connection Status</span>
+                <h2 class="wp-connection">
+                    <span class="wp-dot"></span>
+                    <span id="connection-status">Checking...</span>
+                </h2>
+            </div>
+
+        </section>
+
+        <section class="wp-posts-panel">
+
+            <div class="wp-posts-heading">
+                <div>
+                    <h3>Published WordPress Posts</h3>
+                    <p>Posts retrieved from your connected website</p>
+                </div>
+
+                <button class="wp-button" id="refresh-button" onclick="loadWordPressData()">
+                    Refresh Posts
+                </button>
+            </div>
+
+            <div id="wp-post-list" class="wp-post-list">
+                <div class="wp-message">Loading WordPress posts...</div>
+            </div>
+
+        </section>
+
+        <footer>
+            <span>SEOAutomation</span>
+            <span>WordPress Integration · Version 1.0</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    const postContainer = document.getElementById("wp-post-list");
+    const refreshButton = document.getElementById("refresh-button");
+
+    function createPostCard(post) {
+        const card = document.createElement("article");
+        card.className = "wp-post";
+
+        const details = document.createElement("div");
+
+        const title = document.createElement("h4");
+        title.textContent = post.title;
+
+        const excerpt = document.createElement("p");
+        excerpt.textContent = post.excerpt
+            .replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        const date = document.createElement("small");
+        date.textContent = "Published: " + post.date;
+
+        details.appendChild(title);
+        details.appendChild(excerpt);
+        details.appendChild(date);
+
+        const link = document.createElement("a");
+        link.href = post.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View Post →";
+
+        card.appendChild(details);
+        card.appendChild(link);
+
+        return card;
+    }
+
+    async function loadWordPressData() {
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading...";
+
+        postContainer.innerHTML =
+            '<div class="wp-message">Loading WordPress posts...</div>';
+
+        try {
+            const projectsResponse = await fetch("/api/projects");
+            const projectsResult = await projectsResponse.json();
+
+            if (!projectsResponse.ok ||
+                projectsResult.status !== "success") {
+                throw new Error("Could not load projects.");
+            }
+
+            if (!projectsResult.projects.length) {
+                throw new Error("No project found. Please add a project first.");
+            }
+
+            const project = projectsResult.projects[0];
+
+            document.getElementById("website-name").textContent =
+                project.name;
+
+            const response = await fetch(
+                "/api/wordpress/posts?project_id=" + project.id
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+                throw new Error(result.message || "WordPress connection failed.");
+            }
+
+            document.getElementById("connection-status").textContent =
+                "Connected";
+
+            document.getElementById("post-count").textContent =
+                result.total_posts;
+
+            postContainer.innerHTML = "";
+
+            if (result.posts.length === 0) {
+                postContainer.innerHTML =
+                    '<div class="wp-message">No published posts found.</div>';
+                return;
+            }
+
+            result.posts.forEach(function(post) {
+                postContainer.appendChild(createPostCard(post));
+            });
+
+        } catch (error) {
+            document.getElementById("connection-status").textContent =
+                "Not Connected";
+
+            postContainer.innerHTML = "";
+
+            const errorMessage = document.createElement("div");
+            errorMessage.className = "wp-message wp-error";
+            errorMessage.textContent = error.message;
+
+            postContainer.appendChild(errorMessage);
+
+        } finally {
+            refreshButton.disabled = false;
+            refreshButton.textContent = "Refresh Posts";
+        }
+    }
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+    loadWordPressData();
+</script>
+
+</body>
+</html>

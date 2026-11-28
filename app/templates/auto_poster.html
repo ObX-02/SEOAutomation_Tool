@@ -1,0 +1,985 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Poster | SEOAutomation</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auto_poster.css') }}">
+</head>
+
+<body>
+
+<div class="auto-poster-container">
+
+    <div class="page-header">
+        <div>
+            <h1>Auto Poster</h1>
+            <p>Create, manage, schedule and publish social media content.</p>
+        </div>
+    </div>
+
+    <!-- Dashboard Statistics -->
+
+    <section class="dashboard-grid">
+
+        <div class="stat-card">
+            <h3>Connected Accounts</h3>
+            <h2 id="connectedAccounts">0</h2>
+            <p>Social accounts connected</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Draft Posts</h3>
+            <h2 id="draftPosts">0</h2>
+            <p>Posts waiting for approval</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Scheduled Posts</h3>
+            <h2 id="scheduledPosts">0</h2>
+            <p>Upcoming publications</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Published Posts</h3>
+            <h2 id="publishedPosts">0</h2>
+            <p>Successfully published</p>
+        </div>
+
+    </section>
+
+    <!-- Create Post -->
+
+    <section class="content-card">
+
+        <h2>Create Social Media Post</h2>
+        <p>Generate platform-specific content with AI or write your own post.</p>
+
+        <form id="postForm">
+
+            <label for="project">Select Project</label>
+
+            <select id="project" name="project_id" required>
+                <option value="">Loading projects...</option>
+            </select>
+
+            <label for="topic">Post Topic</label>
+
+            <input
+                type="text"
+                id="topic"
+                name="topic"
+                placeholder="Enter your post topic"
+                maxlength="1000"
+                required
+            >
+
+            <label>Select Platforms</label>
+
+            <div class="platform-list">
+
+                <label>
+                    <input type="checkbox" name="platforms" value="wordpress">
+                    WordPress
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="facebook">
+                    Facebook
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="instagram">
+                    Instagram
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="linkedin">
+                    LinkedIn
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="pinterest">
+                    Pinterest
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="x">
+                    X (Twitter)
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="tiktok">
+                    TikTok
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="youtube">
+                    YouTube Shorts
+                </label>
+
+                <label>
+                    <input type="checkbox" name="platforms" value="threads">
+                    Threads
+                </label>
+
+            </div>
+
+            <label for="content">Post Content</label>
+
+            <textarea
+                id="content"
+                name="content"
+                rows="7"
+                placeholder="Write your post content here or generate it with AI..."
+                required
+            ></textarea>
+
+            <!-- Schedule -->
+
+            <div class="form-group">
+
+                <label for="scheduledAt">Schedule Date & Time</label>
+
+                <input
+                    type="datetime-local"
+                    id="scheduledAt"
+                    name="scheduled_at"
+                >
+
+                <small>
+                    Select a future date and time to schedule this post.
+                    Leave empty if you only want to save a draft.
+                    Time is interpreted as Pakistan local time.
+                </small>
+
+            </div>
+
+            <!-- Form Actions -->
+
+            <div class="form-actions">
+
+                <button type="button" id="generateBtn">
+                    Generate with AI
+                </button>
+
+                <button type="submit" id="saveBtn">
+                    Save Post
+                </button>
+
+            </div>
+
+            <p id="aiStatus" role="status" aria-live="polite"></p>
+
+        </form>
+
+    </section>
+
+    <!-- Publishing Mode -->
+
+    <section class="content-card">
+
+        <h2>Publishing Mode</h2>
+
+        <p>Choose how you want your posts to be managed.</p>
+
+        <div class="publishing-options">
+
+            <label>
+                <input
+                    type="radio"
+                    name="publishing_mode"
+                    value="manual"
+                    checked
+                >
+                Manual Approval
+            </label>
+
+            <label>
+                <input
+                    type="radio"
+                    name="publishing_mode"
+                    value="automatic"
+                >
+                Fully Automatic
+            </label>
+
+        </div>
+
+        <p class="help-text">
+            Manual mode requires approval before a scheduled post becomes active.
+            Automatic mode saves the post as approved and scheduled.
+            Actual publishing requires platform API integrations and a background scheduler.
+        </p>
+
+    </section>
+
+    <!-- Recent Posts -->
+
+    <section class="content-card">
+
+        <h2>Recent Posts</h2>
+
+        <p>Manage saved posts, review pending content and check scheduled dates.</p>
+
+        <div id="postsContainer">
+            <p>Loading posts...</p>
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+// ======================================
+// DOM Helpers
+// ======================================
+
+function createTextElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    element.textContent = text || "";
+
+    return element;
+
+}
+
+
+function getSelectedPlatforms() {
+
+    return Array.from(
+        document.querySelectorAll('input[name="platforms"]:checked')
+    ).map(input => input.value);
+
+}
+
+
+function getPublishingMode() {
+
+    return document.querySelector(
+        'input[name="publishing_mode"]:checked'
+    )?.value || "manual";
+
+}
+
+
+// ======================================
+// Pakistan Local Date Formatting
+// ======================================
+
+function formatDate(value) {
+
+    if (!value) {
+        return "";
+    }
+
+    const normalized = String(value).replace(" ", "T");
+
+    const date = new Date(normalized);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleString();
+
+}
+
+
+// ======================================
+// Set Minimum Schedule Date
+// ======================================
+
+function setMinimumScheduleDate() {
+
+    const scheduleInput = document.getElementById("scheduledAt");
+
+    const now = new Date();
+
+    const localDate = new Date(
+        now.getTime() - now.getTimezoneOffset() * 60000
+    );
+
+    scheduleInput.min = localDate.toISOString().slice(0, 16);
+
+}
+
+setMinimumScheduleDate();
+
+
+// ======================================
+// Load Projects
+// ======================================
+
+async function loadProjects() {
+
+    const projectSelect = document.getElementById("project");
+
+    try {
+
+        const response = await fetch("/api/projects");
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(
+                result.message || "Unable to load projects."
+            );
+        }
+
+        projectSelect.innerHTML =
+            '<option value="">Select a project</option>';
+
+        result.projects.forEach(project => {
+
+            const option = document.createElement("option");
+
+            option.value = project.id;
+            option.textContent = project.name;
+
+            projectSelect.appendChild(option);
+
+        });
+
+        if (result.projects.length === 0) {
+
+            projectSelect.innerHTML =
+                '<option value="">No projects available</option>';
+
+        }
+
+    } catch (error) {
+
+        console.error("Project loading error:", error);
+
+        projectSelect.innerHTML =
+            '<option value="">Failed to load projects</option>';
+
+    }
+
+}
+
+
+// ======================================
+// Approve / Reject Post
+// ======================================
+
+async function updatePostApproval(postId, action, button) {
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Please wait...";
+
+    try {
+
+        const response = await fetch(
+            `/api/auto-poster/posts/${postId}/approval`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    action: action
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(
+                result.message || "Unable to update post."
+            );
+        }
+
+        await Promise.all([
+            loadPosts(),
+            loadStats()
+        ]);
+
+    } catch (error) {
+
+        console.error("Approval update error:", error);
+
+        alert(error.message);
+
+        button.disabled = false;
+        button.textContent = originalText;
+
+    }
+
+}
+
+
+// ======================================
+// Delete Post
+// ======================================
+
+async function deletePost(postId, button) {
+
+    const confirmed = confirm(
+        "Are you sure you want to permanently delete this post?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    try {
+
+        const response = await fetch(
+            `/api/auto-poster/posts/${postId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(
+                result.message || "Unable to delete post."
+            );
+        }
+
+        await Promise.all([
+            loadPosts(),
+            loadStats()
+        ]);
+
+    } catch (error) {
+
+        console.error("Delete post error:", error);
+
+        alert(error.message);
+
+        button.disabled = false;
+        button.textContent = "Delete";
+
+    }
+
+}
+
+
+// ======================================
+// Create Post Card
+// ======================================
+
+function createPostCard(post) {
+
+    const card = document.createElement("div");
+
+    card.className = "post-card";
+
+    const title = createTextElement(
+        "h3",
+        "",
+        post.title || "Untitled Post"
+    );
+
+    const content = createTextElement(
+        "p",
+        "",
+        post.content || ""
+    );
+
+    const platforms = createTextElement(
+        "p",
+        "",
+        "Platforms: " + (post.platforms || []).join(", ")
+    );
+
+    const status = createTextElement(
+        "p",
+        "post-status",
+        "Approval Status: " + (post.approval_status || "unknown")
+    );
+
+    const mode = createTextElement(
+        "p",
+        "",
+        "Publishing Mode: " + (post.publishing_mode || "manual")
+    );
+
+    const createdDate = createTextElement(
+        "small",
+        "",
+        "Created: " + formatDate(post.created_at)
+    );
+
+    card.appendChild(title);
+    card.appendChild(content);
+    card.appendChild(platforms);
+    card.appendChild(status);
+    card.appendChild(mode);
+    card.appendChild(createdDate);
+
+    // Schedule Information
+
+    if (post.scheduled_at) {
+
+        const scheduledDate = createTextElement(
+            "p",
+            "scheduled-date",
+            "Scheduled for: " + formatDate(post.scheduled_at)
+        );
+
+        const scheduleStatus = createTextElement(
+            "p",
+            "post-status",
+            "Schedule Status: " + (
+                post.schedule_status || "unknown"
+            )
+        );
+
+        card.appendChild(scheduledDate);
+        card.appendChild(scheduleStatus);
+
+    }
+
+    // Approval Actions
+
+    if (
+        post.approval_status === "pending" &&
+        post.publishing_mode === "manual"
+    ) {
+
+        const approvalActions = document.createElement("div");
+
+        approvalActions.className = "approval-actions";
+
+        const approveButton = document.createElement("button");
+
+        approveButton.type = "button";
+        approveButton.textContent = "Approve";
+        approveButton.className = "approve-post-btn";
+
+        approveButton.addEventListener("click", function() {
+
+            updatePostApproval(
+                post.id,
+                "approve",
+                approveButton
+            );
+
+        });
+
+        const rejectButton = document.createElement("button");
+
+        rejectButton.type = "button";
+        rejectButton.textContent = "Reject";
+        rejectButton.className = "reject-post-btn";
+
+        rejectButton.addEventListener("click", function() {
+
+            updatePostApproval(
+                post.id,
+                "reject",
+                rejectButton
+            );
+
+        });
+
+        approvalActions.appendChild(approveButton);
+        approvalActions.appendChild(rejectButton);
+
+        card.appendChild(approvalActions);
+
+    }
+
+    // Delete Action
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete-post-btn";
+
+    deleteButton.addEventListener("click", function() {
+
+        deletePost(post.id, deleteButton);
+
+    });
+
+    card.appendChild(deleteButton);
+
+    return card;
+
+}
+
+
+// ======================================
+// Load Recent Posts
+// ======================================
+
+async function loadPosts() {
+
+    const postsContainer = document.getElementById("postsContainer");
+
+    postsContainer.textContent = "Loading posts...";
+
+    try {
+
+        const response = await fetch("/api/auto-poster/posts");
+
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(
+                result.message || "Unable to load posts."
+            );
+        }
+
+        postsContainer.innerHTML = "";
+
+        if (!result.posts || result.posts.length === 0) {
+
+            postsContainer.textContent =
+                "No posts available yet.";
+
+            return;
+
+        }
+
+        result.posts.forEach(post => {
+
+            const card = createPostCard(post);
+
+            postsContainer.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Posts loading error:", error);
+
+        postsContainer.textContent =
+            "Unable to load posts. Please refresh the page.";
+
+    }
+
+}
+
+
+// ======================================
+// Load Dashboard Statistics
+// ======================================
+
+async function loadStats() {
+
+    try {
+
+        const response = await fetch("/api/auto-poster/stats");
+
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(
+                result.message || "Unable to load statistics."
+            );
+        }
+
+        const stats = result.stats;
+
+        document.getElementById("connectedAccounts").textContent =
+            stats.connected_accounts ?? 0;
+
+        document.getElementById("draftPosts").textContent =
+            stats.draft_posts ?? 0;
+
+        document.getElementById("scheduledPosts").textContent =
+            stats.scheduled_posts ?? 0;
+
+        document.getElementById("publishedPosts").textContent =
+            stats.published_posts ?? 0;
+
+    } catch (error) {
+
+        console.error("Statistics loading error:", error);
+
+    }
+
+}
+
+
+// ======================================
+// Generate AI Social Media Content
+// ======================================
+
+document.getElementById("generateBtn").addEventListener(
+    "click",
+    async function() {
+
+        const projectId = document.getElementById("project").value;
+
+        const topic = document.getElementById("topic").value.trim();
+
+        const contentField = document.getElementById("content");
+
+        const statusElement = document.getElementById("aiStatus");
+
+        const generateButton = document.getElementById("generateBtn");
+
+        const platforms = getSelectedPlatforms();
+
+        if (!projectId) {
+
+            alert("Please select a project.");
+
+            return;
+
+        }
+
+        if (!topic) {
+
+            alert("Please enter a post topic.");
+
+            return;
+
+        }
+
+        if (platforms.length === 0) {
+
+            alert("Please select at least one platform.");
+
+            return;
+
+        }
+
+        generateButton.disabled = true;
+
+        generateButton.textContent = "Generating...";
+
+        statusElement.textContent =
+            "AI is generating your social media content. Please wait.";
+
+        try {
+
+            const response = await fetch(
+                "/api/auto-poster/generate",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        project_id: projectId,
+                        topic: topic,
+                        platforms: platforms
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+
+                throw new Error(
+                    result.message || "AI content generation failed."
+                );
+
+            }
+
+            if (!result.content) {
+
+                throw new Error(
+                    "AI returned empty content. Please try again."
+                );
+
+            }
+
+            contentField.value = result.content;
+
+            statusElement.textContent =
+                "AI content generated successfully. You can edit it before saving.";
+
+        } catch (error) {
+
+            console.error("AI generation error:", error);
+
+            statusElement.textContent =
+                "AI generation failed: " + error.message;
+
+            alert(error.message);
+
+        } finally {
+
+            generateButton.disabled = false;
+
+            generateButton.textContent = "Generate with AI";
+
+        }
+
+    }
+);
+
+
+// ======================================
+// Save Social Media Post
+// ======================================
+
+document.getElementById("postForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const projectId = document.getElementById("project").value;
+
+        const topic = document.getElementById("topic").value.trim();
+
+        const content = document.getElementById("content").value.trim();
+
+        const scheduledAt = document.getElementById("scheduledAt").value;
+
+        const platforms = getSelectedPlatforms();
+
+        const publishingMode = getPublishingMode();
+
+        if (!projectId || !topic || !content || platforms.length === 0) {
+
+            alert(
+                "Please select a project, enter content and select at least one platform."
+            );
+
+            return;
+
+        }
+
+        // Validate scheduled time in the browser.
+
+        if (scheduledAt) {
+
+            const selectedDate = new Date(scheduledAt);
+
+            if (
+                Number.isNaN(selectedDate.getTime()) ||
+                selectedDate <= new Date()
+            ) {
+
+                alert(
+                    "Please select a future schedule date and time."
+                );
+
+                return;
+
+            }
+
+        }
+
+        const saveButton = document.getElementById("saveBtn");
+
+        saveButton.disabled = true;
+
+        saveButton.textContent = "Saving...";
+
+        try {
+
+            const response = await fetch(
+                "/api/auto-poster/posts",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        project_id: projectId,
+
+                        topic: topic,
+
+                        content: content,
+
+                        platforms: platforms,
+
+                        publishing_mode: publishingMode,
+
+                        scheduled_at: scheduledAt
+
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+
+                throw new Error(
+                    result.message || "Unable to save post."
+                );
+
+            }
+
+            alert(
+                publishingMode === "manual"
+                    ? "Post saved. It is waiting for your approval."
+                    : "Post saved as approved and scheduled."
+            );
+
+            document.getElementById("postForm").reset();
+
+            document.getElementById("aiStatus").textContent = "";
+
+            setMinimumScheduleDate();
+
+            await Promise.all([
+                loadProjects(),
+                loadPosts(),
+                loadStats()
+            ]);
+
+        } catch (error) {
+
+            console.error("Save post error:", error);
+
+            alert(error.message);
+
+        } finally {
+
+            saveButton.disabled = false;
+
+            saveButton.textContent = "Save Post";
+
+        }
+
+    }
+);
+
+
+// ======================================
+// Initial Page Loading
+// ======================================
+
+async function initializeAutoPoster() {
+
+    await Promise.all([
+        loadProjects(),
+        loadPosts(),
+        loadStats()
+    ]);
+
+}
+
+initializeAutoPoster();
+
+</script>
+
+</body>
+</html>

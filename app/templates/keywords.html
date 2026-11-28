@@ -1,0 +1,812 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyword Research | SEOAutomation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --red: #e31e24;
+            --red-dark: #c8171d;
+            --bg: #0b1220;
+            --sidebar: #101a2b;
+            --card: #131f33;
+            --border: #26364d;
+            --text: #f1f5f9;
+            --muted: #91a0b5;
+            --green: #22c55e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            margin: 0 0 38px 8px;
+        }
+
+        .brand span {
+            color: var(--red);
+        }
+
+        .nav-label {
+            color: #65758b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 9px;
+            color: #aab8ca;
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 5px;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(227, 30, 36, .13);
+            color: white;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid var(--red);
+        }
+
+        .nav-link i {
+            width: 17px;
+            height: 17px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 15px;
+            font-size: 12px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .card-heading h2 {
+            font-size: 16px;
+        }
+
+        .card-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .icon-box {
+            width: 40px;
+            height: 40px;
+            background: rgba(227, 30, 36, .13);
+            color: #ff6267;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field label {
+            display: block;
+            color: #b7c3d2;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            background: #0b1627;
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 9px;
+            padding: 13px 14px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--red);
+        }
+
+        .field select option {
+            background: #101a2b;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 13px 19px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-top: 20px;
+        }
+
+        .primary-btn:hover {
+            opacity: .9;
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #1d2b40;
+            color: #dce5f0;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status {
+            display: none;
+            padding: 12px 15px;
+            border-radius: 9px;
+            margin-top: 18px;
+            font-size: 12px;
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(239, 68, 68, .12);
+            color: #ff9292;
+            border: 1px solid rgba(239, 68, 68, .25);
+        }
+
+        .status.success {
+            display: block;
+            background: rgba(34, 197, 94, .10);
+            color: #70e3a0;
+            border: 1px solid rgba(34, 197, 94, .2);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .results-header h2 {
+            font-size: 16px;
+        }
+
+        .results-header span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            color: #8d9bb0;
+            font-size: 10px;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid rgba(38, 54, 77, .7);
+            font-size: 12px;
+        }
+
+        .intent {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            background: #26364d;
+            color: #c8d7e9;
+            font-size: 10px;
+        }
+
+        .save-btn {
+            background: rgba(34, 197, 94, .12);
+            color: #6ce49a;
+            border: 1px solid rgba(34, 197, 94, .2);
+            border-radius: 7px;
+            padding: 7px 11px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .save-btn:disabled {
+            color: #8e9baa;
+            background: #26364d;
+            border-color: transparent;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty i {
+            display: block;
+            margin: 0 auto 12px;
+            width: 30px;
+            height: 30px;
+            color: #63758d;
+        }
+
+        .note {
+            color: #8fa1b8;
+            font-size: 11px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        .loader {
+            display: none;
+            color: #ff777b;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">SEO<span>Automation</span></div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a href="/dashboard" class="nav-link">
+            <i data-lucide="layout-dashboard"></i>
+            Overview
+        </a>
+
+        <a href="/seo-audit" class="nav-link">
+            <i data-lucide="scan-search"></i>
+            SEO Audit
+        </a>
+
+        <a href="/keywords" class="nav-link active">
+            <i data-lucide="search"></i>
+            Keyword Research
+        </a>
+
+        <a href="/wordpress" class="nav-link">
+            <i data-lucide="globe"></i>
+            WordPress
+        </a>
+
+        <div class="nav-label">ACCOUNT</div>
+
+        <a href="/dashboard" class="nav-link">
+            <i data-lucide="arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Keyword Research</h1>
+                <p>Discover keyword opportunities with your AI SEO assistant.</p>
+            </div>
+
+            <a href="/dashboard" class="back-link">
+                ← Dashboard
+            </a>
+        </header>
+
+        <section class="card">
+
+            <div class="card-heading">
+                <div class="icon-box">
+                    <i data-lucide="sparkles"></i>
+                </div>
+
+                <div>
+                    <h2>AI Keyword Generator</h2>
+                    <p>Generate relevant keyword ideas and identify their search intent.</p>
+                </div>
+            </div>
+
+            <form id="keywordForm">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="projectSelect">Select Project (Optional)</label>
+                        <select id="projectSelect">
+                            <option value="">Choose a project</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="seedKeyword">Seed Keyword *</label>
+                        <input
+                            type="text"
+                            id="seedKeyword"
+                            maxlength="255"
+                            placeholder="e.g. digital marketing"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-btn" id="generateBtn">
+                    <i data-lucide="sparkles"></i>
+                    Generate Keywords
+                </button>
+
+                <div id="loader" class="loader">
+                    Generating keyword ideas. Please wait...
+                </div>
+
+                <div id="formStatus" class="status"></div>
+
+            </form>
+
+        </section>
+
+        <section class="card">
+
+            <div class="results-header">
+                <div>
+                    <h2>Generated Keywords</h2>
+                    <span id="resultCount">No suggestions generated yet</span>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Keyword</th>
+                            <th>Search Intent</th>
+                            <th>Search Volume</th>
+                            <th>Difficulty</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="generatedBody">
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty">
+                                    <i data-lucide="search"></i>
+                                    Enter a seed keyword to discover opportunities.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="note">
+                Search volume and keyword difficulty require an external SEO data provider.
+                These metrics are not invented by AI and will remain unavailable until a
+                provider is connected.
+            </p>
+
+        </section>
+
+        <section class="card">
+
+            <div class="results-header">
+                <div>
+                    <h2>Saved Keywords</h2>
+                    <span>Your saved keyword research library</span>
+                </div>
+
+                <button class="secondary-btn" onclick="loadSavedKeywords()">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Keyword</th>
+                            <th>Search Intent</th>
+                            <th>Search Volume</th>
+                            <th>Difficulty</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="savedBody">
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty">Loading saved keywords...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+    const projectSelect = document.getElementById("projectSelect");
+    const keywordForm = document.getElementById("keywordForm");
+    const generateBtn = document.getElementById("generateBtn");
+    const generatedBody = document.getElementById("generatedBody");
+    const savedBody = document.getElementById("savedBody");
+    const formStatus = document.getElementById("formStatus");
+    const loader = document.getElementById("loader");
+
+    let generatedKeywords = [];
+
+    function showStatus(message, type) {
+        formStatus.textContent = message;
+        formStatus.className = "status " + type;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    async function loadProjects() {
+        try {
+            const response = await fetch("/api/projects");
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Could not load projects.");
+            }
+
+            data.projects.forEach(project => {
+                const option = document.createElement("option");
+                option.value = project.id;
+                option.textContent = project.name;
+                option.dataset.url = project.website_url;
+                projectSelect.appendChild(option);
+            });
+
+        } catch (error) {
+            showStatus(error.message, "error");
+        }
+    }
+
+    keywordForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const keyword = document.getElementById("seedKeyword").value.trim();
+
+        if (!keyword) {
+            showStatus("Please enter a seed keyword.", "error");
+            return;
+        }
+
+        const selectedProject = projectSelect.selectedOptions[0];
+        const websiteUrl = selectedProject?.dataset.url || "";
+
+        generateBtn.disabled = true;
+        loader.style.display = "block";
+        generatedBody.innerHTML = `
+            <tr><td colspan="5"><div class="empty">AI is generating suggestions...</div></td></tr>
+        `;
+        formStatus.className = "status";
+
+        try {
+            const response = await fetch("/api/keyword-research", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    keyword: keyword,
+                    website_url: websiteUrl
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Keyword generation failed.");
+            }
+
+            generatedKeywords = data.keywords || [];
+
+            renderGeneratedKeywords();
+
+            document.getElementById("resultCount").textContent =
+                generatedKeywords.length + " keyword suggestions generated";
+
+            showStatus("Keyword suggestions generated successfully.", "success");
+
+        } catch (error) {
+            generatedBody.innerHTML = `
+                <tr><td colspan="5"><div class="empty">Could not generate keywords.</div></td></tr>
+            `;
+
+            showStatus(error.message, "error");
+
+        } finally {
+            generateBtn.disabled = false;
+            loader.style.display = "none";
+            lucide.createIcons();
+        }
+    });
+
+    function renderGeneratedKeywords() {
+        if (!generatedKeywords.length) {
+            generatedBody.innerHTML = `
+                <tr><td colspan="5"><div class="empty">No keyword suggestions returned.</div></td></tr>
+            `;
+            return;
+        }
+
+        generatedBody.innerHTML = generatedKeywords.map((item, index) => `
+            <tr>
+                <td><strong>${escapeHTML(item.keyword)}</strong></td>
+                <td><span class="intent">${escapeHTML(item.search_intent)}</span></td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                    <button class="save-btn" onclick="saveKeyword(${index})">
+                        Save Keyword
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function saveKeyword(index) {
+        const item = generatedKeywords[index];
+
+        if (!item) return;
+
+        const button = document.querySelectorAll(".save-btn")[index];
+
+        if (button) button.disabled = true;
+
+        const projectId = projectSelect.value || null;
+
+        try {
+            const response = await fetch("/api/keywords", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    keyword: item.keyword,
+                    search_intent: item.search_intent,
+                    project_id: projectId
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Could not save keyword.");
+            }
+
+            if (button) {
+                button.textContent = "Saved";
+                button.disabled = true;
+            }
+
+            showStatus(data.message, "success");
+            await loadSavedKeywords();
+
+        } catch (error) {
+            if (button) button.disabled = false;
+            showStatus(error.message, "error");
+        }
+    }
+
+    async function loadSavedKeywords() {
+        savedBody.innerHTML = `
+            <tr><td colspan="5"><div class="empty">Loading...</div></td></tr>
+        `;
+
+        try {
+            const projectId = projectSelect.value;
+            const query = projectId
+                ? "?project_id=" + encodeURIComponent(projectId)
+                : "";
+
+            const response = await fetch("/api/keywords" + query);
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Could not load keywords.");
+            }
+
+            if (!data.keywords.length) {
+                savedBody.innerHTML = `
+                    <tr><td colspan="5"><div class="empty">No saved keywords yet.</div></td></tr>
+                `;
+                return;
+            }
+
+            savedBody.innerHTML = data.keywords.map(item => `
+                <tr>
+                    <td><strong>${escapeHTML(item.keyword)}</strong></td>
+                    <td><span class="intent">${escapeHTML(item.search_intent || "Unknown")}</span></td>
+                    <td>${item.search_volume ?? "—"}</td>
+                    <td>${item.difficulty ?? "—"}</td>
+                    <td>${item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}</td>
+                </tr>
+            `).join("");
+
+        } catch (error) {
+            savedBody.innerHTML = `
+                <tr><td colspan="5"><div class="empty">${escapeHTML(error.message)}</div></td></tr>
+            `;
+        }
+
+        lucide.createIcons();
+    }
+
+    projectSelect.addEventListener("change", loadSavedKeywords);
+
+    async function initializePage() {
+        await loadProjects();
+        await loadSavedKeywords();
+        lucide.createIcons();
+    }
+
+    initializePage();
+</script>
+
+</body>
+</html>

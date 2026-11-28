@@ -1,0 +1,987 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Reports | SEOAutomation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --sidebar: #101a2c;
+            --card: #131f33;
+            --border: #26364d;
+            --red: #e31e24;
+            --text: #f5f7fb;
+            --muted: #91a0b7;
+            --green: #27c58b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 42px;
+            padding-left: 8px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #e31e24, #a90e14);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+        }
+
+        .nav-label {
+            color: #71829b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 0 10px 14px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 5px;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            background: rgba(227, 30, 36, .13);
+        }
+
+        .nav-link.active {
+            border-left: 3px solid var(--red);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 16px 10px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-bottom: 23px;
+        }
+
+        .summary-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 20px;
+        }
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .summary-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: rgba(227, 30, 36, .13);
+            color: #ff777c;
+        }
+
+        .summary-value {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .summary-caption {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .section-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #0b1628;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--red);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            color: var(--muted);
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            color: #dbe3ef;
+            font-size: 12px;
+            padding: 16px 12px;
+            border-bottom: 1px solid rgba(38, 54, 77, .65);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .url-cell {
+            max-width: 260px;
+            overflow-wrap: anywhere;
+            color: #e8edf5;
+            font-weight: 600;
+        }
+
+        .score {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .score.good {
+            background: rgba(39, 197, 139, .12);
+            color: #62e4b1;
+        }
+
+        .score.medium {
+            background: rgba(245, 174, 66, .12);
+            color: #f5bd65;
+        }
+
+        .score.low {
+            background: rgba(227, 30, 36, .13);
+            color: #ff8589;
+        }
+
+        .view-btn {
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            background: #0b1628;
+            color: white;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .view-btn:hover {
+            border-color: var(--red);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 17px;
+            border-radius: 14px;
+            background: rgba(227, 30, 36, .12);
+            color: #ff777c;
+            display: grid;
+            place-items: center;
+        }
+
+        .empty-state h3 {
+            color: var(--text);
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+            line-height: 1.7;
+            max-width: 420px;
+            margin: 0 auto 18px;
+        }
+
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #e31e24, #bd151b);
+            color: white;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notice {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .notice.error {
+            display: block;
+            background: rgba(227, 30, 36, .12);
+            border: 1px solid rgba(227, 30, 36, .3);
+            color: #ff9296;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .detail-section {
+            display: none;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            background: #0b1628;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 15px;
+        }
+
+        .detail-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        .detail-item strong {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .check-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .check-item {
+            background: #0b1628;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 13px 15px;
+        }
+
+        .check-item strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .check-item p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .check-status {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+            color: #62e4b1;
+        }
+
+        .check-status.failed {
+            color: #ff8589;
+        }
+
+        .detail-pre {
+            background: #0b1628;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 15px;
+            color: #dbe3ef;
+            font-size: 11px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+                padding: 25px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                padding: 16px;
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .brand {
+                margin-bottom: 18px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 16px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">
+                <i data-lucide="trending-up" size="21"></i>
+            </div>
+            <span>SEOAutomation</span>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a href="/dashboard" class="nav-link">
+            <i data-lucide="layout-dashboard" size="17"></i>
+            Dashboard
+        </a>
+
+        <a href="/keywords" class="nav-link">
+            <i data-lucide="search" size="17"></i>
+            Keyword Research
+        </a>
+
+        <a href="/competitor-analysis" class="nav-link">
+            <i data-lucide="users" size="17"></i>
+            Competitor Analysis
+        </a>
+
+        <a href="/content-optimizer" class="nav-link">
+            <i data-lucide="file-edit" size="17"></i>
+            Content Optimizer
+        </a>
+
+        <a href="/seo-audit" class="nav-link">
+            <i data-lucide="activity" size="17"></i>
+            SEO Audit
+        </a>
+
+        <a href="/seo-reports" class="nav-link active">
+            <i data-lucide="chart-no-axes-combined" size="17"></i>
+            SEO Reports
+        </a>
+
+        <a href="/ai-assistant" class="nav-link">
+            <i data-lucide="bot" size="17"></i>
+            AI Assistant
+        </a>
+
+        <a href="/wordpress" class="nav-link">
+            <i data-lucide="globe" size="17"></i>
+            WordPress
+        </a>
+
+        <div class="sidebar-bottom">
+            SEOAutomation<br>
+            SEO Reports & History
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <div class="breadcrumb">Dashboard / SEO Tools / SEO Reports</div>
+                <h1 class="page-title">SEO Reports</h1>
+                <p class="page-subtitle">
+                    View your saved website audits, SEO scores and detailed analysis.
+                </p>
+            </div>
+
+            <a href="/dashboard" class="back-link">
+                <i data-lucide="arrow-left" size="15"></i>
+                Dashboard
+            </a>
+        </div>
+
+        <div id="notice" class="notice"></div>
+
+        <section class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-top">
+                    <span class="summary-label">Total Reports</span>
+                    <div class="summary-icon">
+                        <i data-lucide="files" size="17"></i>
+                    </div>
+                </div>
+                <div class="summary-value" id="totalReports">0</div>
+                <div class="summary-caption">Saved SEO audit reports</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <span class="summary-label">Average SEO Score</span>
+                    <div class="summary-icon">
+                        <i data-lucide="chart-no-axes-combined" size="17"></i>
+                    </div>
+                </div>
+                <div class="summary-value" id="averageScore">—</div>
+                <div class="summary-caption">Average of available report scores</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <span class="summary-label">Latest Audit</span>
+                    <div class="summary-icon">
+                        <i data-lucide="calendar-clock" size="17"></i>
+                    </div>
+                </div>
+                <div class="summary-value" id="latestAudit" style="font-size:17px;">—</div>
+                <div class="summary-caption">Date of your latest saved report</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-header">
+                <div>
+                    <h2>Report History</h2>
+                    <p>Your latest 100 saved SEO audit reports</p>
+                </div>
+
+                <button type="button" class="secondary-btn" id="refreshBtn">
+                    <i data-lucide="refresh-cw" size="14"></i>
+                    Refresh Reports
+                </button>
+            </div>
+
+            <div id="loading" class="loading">Loading your SEO reports...</div>
+
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <div class="empty-icon">
+                    <i data-lucide="file-search" size="25"></i>
+                </div>
+                <h3>No SEO Reports Yet</h3>
+                <p>
+                    You have not saved any SEO audit reports yet.
+                    Run an audit on your website to create your first report.
+                </p>
+                <a href="/seo-audit" class="primary-btn">
+                    <i data-lucide="activity" size="15"></i>
+                    Run SEO Audit
+                </a>
+            </div>
+
+            <div class="table-wrap" id="tableWrap" style="display:none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>WEBSITE / PROJECT</th>
+                            <th>SEO SCORE</th>
+                            <th>AUDIT DATE</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card detail-section" id="detailSection">
+            <div class="section-header">
+                <div>
+                    <h2>SEO Audit Details</h2>
+                    <p id="detailSubtitle">Selected report details</p>
+                </div>
+
+                <button type="button" class="secondary-btn" id="closeDetailBtn">
+                    <i data-lucide="x" size="14"></i>
+                    Close Details
+                </button>
+            </div>
+
+            <div class="detail-grid" id="detailGrid"></div>
+
+            <h3 style="font-size:13px; margin:20px 0 13px;">Audit Checks</h3>
+            <div class="check-list" id="checksList"></div>
+
+            <div id="rawDetails" style="display:none; margin-top:20px;">
+                <h3 style="font-size:13px; margin-bottom:12px;">Additional Report Data</h3>
+                <pre class="detail-pre" id="rawData"></pre>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    const reportsBody = document.getElementById("reportsBody");
+    const loading = document.getElementById("loading");
+    const emptyState = document.getElementById("emptyState");
+    const tableWrap = document.getElementById("tableWrap");
+    const notice = document.getElementById("notice");
+    const detailSection = document.getElementById("detailSection");
+
+    let reports = [];
+
+    function showError(message) {
+        notice.textContent = message;
+        notice.className = "notice error";
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return date.toLocaleString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function getScoreClass(score) {
+        const value = Number(score);
+
+        if (!Number.isFinite(value)) return "medium";
+        if (value >= 80) return "good";
+        if (value >= 50) return "medium";
+
+        return "low";
+    }
+
+    function renderSummary() {
+        document.getElementById("totalReports").textContent =
+            reports.length;
+
+        const scores = reports
+            .map(report => Number(report.score))
+            .filter(score => Number.isFinite(score));
+
+        document.getElementById("averageScore").textContent =
+            scores.length
+                ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + "/100"
+                : "—";
+
+        document.getElementById("latestAudit").textContent =
+            reports.length ? formatDate(reports[0].created_at) : "—";
+    }
+
+    function renderReports() {
+        reportsBody.innerHTML = "";
+
+        reports.forEach((report, index) => {
+            const row = document.createElement("tr");
+
+            const websiteCell = document.createElement("td");
+            websiteCell.className = "url-cell";
+
+            const projectName = report.project_name || "Website Audit";
+            const url = report.url || "URL not available";
+
+            const projectLabel = document.createElement("div");
+            projectLabel.textContent = projectName;
+
+            const urlLabel = document.createElement("div");
+            urlLabel.textContent = url;
+            urlLabel.style.color = "#91a0b7";
+            urlLabel.style.fontSize = "10px";
+            urlLabel.style.fontWeight = "400";
+            urlLabel.style.marginTop = "5px";
+
+            websiteCell.append(projectLabel, urlLabel);
+
+            const scoreCell = document.createElement("td");
+            const score = document.createElement("span");
+            score.className = "score " + getScoreClass(report.score);
+            score.textContent =
+                report.score !== null && report.score !== undefined
+                    ? report.score + "/100"
+                    : "N/A";
+            scoreCell.appendChild(score);
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = formatDate(report.created_at);
+
+            const actionCell = document.createElement("td");
+            const viewButton = document.createElement("button");
+            viewButton.className = "view-btn";
+            viewButton.type = "button";
+            viewButton.textContent = "View Report";
+            viewButton.addEventListener("click", () => {
+                showReport(index);
+            });
+
+            actionCell.appendChild(viewButton);
+
+            row.append(
+                websiteCell,
+                scoreCell,
+                dateCell,
+                actionCell
+            );
+
+            reportsBody.appendChild(row);
+        });
+    }
+
+    function addDetail(label, value) {
+        const item = document.createElement("div");
+        item.className = "detail-item";
+
+        const title = document.createElement("span");
+        title.textContent = label;
+
+        const content = document.createElement("strong");
+        content.textContent =
+            value !== null && value !== undefined && value !== ""
+                ? String(value)
+                : "Not available";
+
+        item.append(title, content);
+
+        document.getElementById("detailGrid").appendChild(item);
+    }
+
+    function showReport(index) {
+        const report = reports[index];
+
+        if (!report) return;
+
+        const data = report.report_data || {};
+
+        document.getElementById("detailGrid").innerHTML = "";
+        document.getElementById("checksList").innerHTML = "";
+
+        document.getElementById("detailSubtitle").textContent =
+            report.url || "Selected SEO audit";
+
+        addDetail("Website URL", data.url || report.url);
+        addDetail("Page Title", data.title);
+        addDetail("SEO Score", data.score !== undefined ? data.score + "/100" : null);
+        addDetail("HTTP Status", data.http_status);
+        addDetail("Meta Description", data.description);
+        addDetail("Canonical URL", data.canonical);
+
+        const checks = Array.isArray(data.checks) ? data.checks : [];
+
+        if (checks.length) {
+            checks.forEach(check => {
+                const item = document.createElement("div");
+                item.className = "check-item";
+
+                const status = document.createElement("span");
+                status.className = "check-status";
+
+                const passed = Boolean(
+                    check.passed ?? check.success ?? check.status === "passed"
+                );
+
+                status.textContent = passed ? "Passed" : "Needs attention";
+
+                if (!passed) status.classList.add("failed");
+
+                const title = document.createElement("strong");
+                title.textContent =
+                    check.name || check.title || check.check || "Audit Check";
+
+                const description = document.createElement("p");
+                description.textContent =
+                    check.message || check.description || check.details || "No additional details available.";
+
+                item.append(status, title, description);
+                document.getElementById("checksList").appendChild(item);
+            });
+        } else {
+            const message = document.createElement("p");
+            message.className = "result-note";
+            message.textContent = "No individual audit checks are available in this report.";
+            document.getElementById("checksList").appendChild(message);
+        }
+
+        document.getElementById("rawData").textContent =
+            JSON.stringify(data, null, 2);
+
+        document.getElementById("rawDetails").style.display =
+            Object.keys(data).length ? "block" : "none";
+
+        detailSection.style.display = "block";
+
+        detailSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    async function loadReports() {
+        loading.style.display = "block";
+        emptyState.style.display = "none";
+        tableWrap.style.display = "none";
+        notice.className = "notice";
+        detailSection.style.display = "none";
+
+        try {
+            const response = await fetch("/api/seo-reports");
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Could not load SEO reports.");
+            }
+
+            reports = Array.isArray(data.reports) ? data.reports : [];
+
+            renderSummary();
+
+            if (reports.length === 0) {
+                emptyState.style.display = "block";
+            } else {
+                renderReports();
+                tableWrap.style.display = "block";
+            }
+
+        } catch (error) {
+            showError(error.message);
+        } finally {
+            loading.style.display = "none";
+        }
+    }
+
+    document.getElementById("refreshBtn").addEventListener(
+        "click",
+        loadReports
+    );
+
+    document.getElementById("closeDetailBtn").addEventListener(
+        "click",
+        function () {
+            detailSection.style.display = "none";
+        }
+    );
+
+    loadReports();
+</script>
+
+</body>
+</html>

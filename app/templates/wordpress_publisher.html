@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordPress Publisher | SEOAutomation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wordpress_publisher.css') }}">
+</head>
+<body>
+
+<div class="publisher-container">
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">SEO AUTOMATION</p>
+            <h1>WordPress Publisher</h1>
+            <p class="subtitle">Publish your content directly to connected WordPress websites.</p>
+        </div>
+        <a href="/wordpress-connections" class="connection-link">Manage Connections</a>
+    </header>
+
+    <section class="info-card">
+        <div class="info-icon">WP</div>
+        <div>
+            <h3>Publish to Local & Global WordPress Sites</h3>
+            <p>Connect a WordPress website, select your saved post, and publish it directly through the WordPress REST API.</p>
+        </div>
+    </section>
+
+    <section class="toolbar">
+        <div>
+            <h2>Your Saved Posts</h2>
+            <p>Select a post to publish on its connected WordPress website.</p>
+        </div>
+        <button id="refreshButton" class="secondary-button" type="button">Refresh Posts</button>
+    </section>
+
+    <div id="message" class="message hidden"></div>
+
+    <section id="postsContainer" class="posts-grid">
+        <div class="loading">Loading your posts...</div>
+    </section>
+
+</div>
+
+<script>
+const postsContainer = document.getElementById("postsContainer");
+const messageBox = document.getElementById("message");
+const refreshButton = document.getElementById("refreshButton");
+
+function showMessage(text, type = "success") {
+    messageBox.textContent = text;
+    messageBox.className = "message " + type;
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+async function loadPosts() {
+    postsContainer.innerHTML = '<div class="loading">Loading your posts...</div>';
+    messageBox.className = "message hidden";
+
+    try {
+        const response = await fetch("/api/wordpress/publishable-posts");
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+            throw new Error(data.error || "Unable to load posts.");
+        }
+
+        const posts = Array.isArray(data) ? data : (data.posts || []);
+
+        if (!posts.length) {
+            postsContainer.innerHTML = `
+                <div class="empty-state">
+                    <h3>No posts available</h3>
+                    <p>Create posts in Auto Poster and connect a WordPress website first.</p>
+                    <a href="/auto-poster">Open Auto Poster</a>
+                </div>
+            `;
+            return;
+        }
+
+        postsContainer.innerHTML = posts.map(post => {
+            const projectName = post.project_name || "Unnamed Project";
+            const status = post.approval_status || "Draft";
+
+            return `
+                <article class="post-card">
+                    <div class="post-top">
+                        <span class="project-label">${escapeHTML(projectName)}</span>
+                        <span class="status-label">${escapeHTML(status)}</span>
+                    </div>
+
+                    <h3>${escapeHTML(post.title || "Untitled Post")}</h3>
+
+                    <p class="post-content">${escapeHTML(post.content || "")}</p>
+
+                    <div class="post-meta">
+                        <span>Post ID: ${escapeHTML(post.id)}</span>
+                        <span>Project ID: ${escapeHTML(post.project_id)}</span>
+                    </div>
+
+                    <div class="publish-controls">
+                        <select id="status-${Number(post.id)}" aria-label="Publication status">
+                            <option value="publish">Publish Now</option>
+                            <option value="draft">Save as WordPress Draft</option>
+                        </select>
+
+                        <button
+                            type="button"
+                            class="publish-button"
+                            onclick="publishPost(${Number(post.id)}, this)">
+                            Publish to WordPress
+                        </button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+
+    } catch (error) {
+        postsContainer.innerHTML = `
+            <div class="empty-state error-state">
+                <h3>Could not load posts</h3>
+                <p>${escapeHTML(error.message)}</p>
+            </div>
+        `;
+    }
+}
+
+async function publishPost(postId, button) {
+    const statusSelect = document.getElementById(`status-${postId}`);
+    const publicationStatus = statusSelect.value;
+
+    const confirmed = confirm(
+        publicationStatus === "publish"
+            ? "Are you sure you want to publish this post on WordPress?"
+            : "Save this post as a WordPress draft?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Publishing...";
+
+    try {
+        const response = await fetch(`/api/wordpress/publish/${postId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                status: publicationStatus
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+            throw new Error(data.error || "WordPress publishing failed.");
+        }
+
+        showMessage(
+            data.message || "WordPress publishing request completed successfully.",
+            "success"
+        );
+
+        if (data.published_url) {
+            messageBox.innerHTML = "";
+            messageBox.append(document.createTextNode("Published successfully. "));
+            const link = document.createElement("a");
+            link.href = data.published_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "View WordPress Post";
+            messageBox.append(link);
+            messageBox.className = "message success";
+        }
+
+        await loadPosts();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+        button.textContent = "Publish to WordPress";
+    }
+}
+
+refreshButton.addEventListener("click", loadPosts);
+loadPosts();
+</script>
+
+</body>
+</html>

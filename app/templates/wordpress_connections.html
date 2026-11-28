@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordPress Connections | SEOAutomation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wordpress_connections.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="page-header">
+        <div>
+            <h1>WordPress Connections</h1>
+            <p>Connect and manage multiple WordPress websites.</p>
+        </div>
+        <a href="/wordpress" class="back-btn">Back to WordPress</a>
+    </header>
+
+    <section class="connection-card">
+        <h2>Add New Connection</h2>
+        <p class="description">Enter your WordPress website details to connect it with SEOAutomation.</p>
+
+        <form id="connectionForm">
+            <label for="project_id">Select Project</label>
+            <select id="project_id" required>
+                <option value="">Loading projects...</option>
+            </select>
+
+            <label for="site_url">WordPress Website URL</label>
+            <input type="url" id="site_url" placeholder="https://example.com" required>
+
+            <label for="username">WordPress Username</label>
+            <input type="text" id="username" placeholder="Your WordPress username" required>
+
+            <label for="app_password">Application Password</label>
+            <input type="password" id="app_password" placeholder="Paste your application password" required>
+
+            <button type="submit" id="saveBtn">Save Connection</button>
+        </form>
+
+        <div id="message" class="message"></div>
+    </section>
+
+    <section class="connections-section">
+        <h2>Connected Websites</h2>
+        <div id="connectionsList">
+            <p>Loading connections...</p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+const projectSelect = document.getElementById("project_id");
+const connectionForm = document.getElementById("connectionForm");
+const message = document.getElementById("message");
+const connectionsList = document.getElementById("connectionsList");
+const saveBtn = document.getElementById("saveBtn");
+
+async function loadProjects() {
+    try {
+        const response = await fetch("/api/projects");
+        const data = await response.json();
+
+        projectSelect.innerHTML = '<option value="">Select a project</option>';
+
+        const projects = Array.isArray(data) ? data : (data.projects || []);
+
+        projects.forEach(project => {
+            const option = document.createElement("option");
+            option.value = project.id;
+            option.textContent = project.name;
+            projectSelect.appendChild(option);
+        });
+    } catch (error) {
+        projectSelect.innerHTML = '<option value="">Could not load projects</option>';
+    }
+}
+
+async function loadConnections() {
+    try {
+        const response = await fetch("/api/wordpress/connections");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not load connections.");
+        }
+
+        const connections = Array.isArray(data) ? data : (data.connections || []);
+
+        if (!connections.length) {
+            connectionsList.innerHTML = '<p class="empty">No WordPress websites connected yet.</p>';
+            return;
+        }
+
+        connectionsList.innerHTML = "";
+
+        connections.forEach(connection => {
+            const card = document.createElement("div");
+            card.className = "website-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = connection.project_name || "Project";
+
+            const url = document.createElement("p");
+            url.textContent = connection.site_url;
+
+            const status = document.createElement("p");
+            status.textContent = "Status: " + (connection.connection_status || "pending");
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const testButton = document.createElement("button");
+            testButton.textContent = "Test Connection";
+            testButton.onclick = () => testConnection(connection.id);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete-btn";
+            deleteButton.onclick = () => deleteConnection(connection.id);
+
+            actions.append(testButton, deleteButton);
+            card.append(heading, url, status, actions);
+            connectionsList.appendChild(card);
+        });
+    } catch (error) {
+        connectionsList.textContent = error.message;
+    }
+}
+
+connectionForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+    message.textContent = "";
+
+    const payload = {
+        project_id: Number(document.getElementById("project_id").value),
+        site_url: document.getElementById("site_url").value.trim(),
+        username: document.getElementById("username").value.trim(),
+        app_password: document.getElementById("app_password").value.trim()
+    };
+
+    try {
+        const response = await fetch("/api/wordpress/connections", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Connection could not be saved.");
+        }
+
+        message.textContent = data.message || "Connection saved successfully.";
+        message.className = "message success";
+        connectionForm.reset();
+        await loadConnections();
+
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = "message error";
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Connection";
+    }
+});
+
+async function testConnection(id) {
+    try {
+        const response = await fetch(`/api/wordpress/connections/${id}/test`, {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Connection test failed.");
+        }
+
+        alert(data.message || "WordPress connection successful.");
+        await loadConnections();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function deleteConnection(id) {
+    if (!confirm("Are you sure you want to delete this WordPress connection?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/wordpress/connections/${id}`, {
+            method: "DELETE"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not delete connection.");
+        }
+
+        await loadConnections();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+loadProjects();
+loadConnections();
+</script>
+
+</body>
+</html>
