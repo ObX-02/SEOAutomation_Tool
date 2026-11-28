@@ -50,10 +50,13 @@ def create_app():
         if not database_url:
             raise RuntimeError("DATABASE_URL is missing from environment.")
 
+        
         return psycopg.connect(
             database_url,
-            row_factory=dict_row
+            row_factory=dict_row,
+            options="-c search_path=public"
         )
+
 
     init_auth(app, get_db)
     init_wordpress_connections(app, get_db)
