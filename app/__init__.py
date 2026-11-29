@@ -44,18 +44,22 @@ def create_app():
         os.getenv("FLASK_ENV", "").lower() == "production"
     )
 
+    
     def get_db():
         database_url = os.getenv("DATABASE_URL")
 
         if not database_url:
             raise RuntimeError("DATABASE_URL is missing from environment.")
 
-        
-        return psycopg.connect(
+        conn = psycopg.connect(
             database_url,
-            row_factory=dict_row,
-            options="-c search_path=public"
+            row_factory=dict_row
         )
+
+        conn.execute("SET search_path TO public")
+
+        return conn
+
 
 
     init_auth(app, get_db)
